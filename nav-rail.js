@@ -78,7 +78,7 @@
     aside.setAttribute('aria-label', 'Primary Navigation');
     aside.innerHTML =
       '<div class="rail-top">' +
-        '<a href="/app/orderblock" class="rail-logo" title="Order Block">' +
+        '<a href="./orderblock.html" class="rail-logo" title="Order Block">' +
           '<span class="logo-bars" aria-hidden="true">' +
             '<i class="b1"></i>' +
             '<i class="b2"></i>' +
@@ -88,35 +88,35 @@
         '</a>' +
         '<button type="button" class="rail-collapse" id="obRailToggle" title="Expand / Collapse sidebar" aria-label="Toggle sidebar">»</button>' +
         '<div class="rail-divider"></div>' +
-        '<a href="/home" class="rail-item' + (path === '/home' || path === '/app/home' ? ' active' : '') + '" title="Market overview (/home)" data-tip="Home"' + (path === '/home' || path === '/app/home' ? ' aria-current="page"' : '') + '>' +
+        '<a href="./home.html" class="rail-item' + (path === '/home' || path === '/app/home' ? ' active' : '') + '" title="Market overview (/home)" data-tip="Home"' + (path === '/home' || path === '/app/home' ? ' aria-current="page"' : '') + '>' +
           '<span class="rail-ic">⌂</span>' +
           '<span class="rail-lbl">Home</span>' +
         '</a>' +
-        '<a href="/app/orderblock" class="rail-item' + (isOrderBlock ? ' active' : '') + '" title="Order Block Terminal (/app/orderblock)" data-tip="Order Block"' + (isOrderBlock ? ' aria-current="page"' : '') + '>' +
+        '<a href="./orderblock.html" class="rail-item' + (isOrderBlock ? ' active' : '') + '" title="Order Block Terminal (/app/orderblock)" data-tip="Order Block"' + (isOrderBlock ? ' aria-current="page"' : '') + '>' +
           '<span class="rail-ic">⟁</span>' +
           '<span class="rail-lbl">Order Block</span>' +
         '</a>' +
-        '<a href="/pulse" class="rail-item' + (isPulse ? ' active' : '') + '" title="Index &amp; Sector Pulse (/pulse)" data-tip="Index Pulse"' + (isPulse ? ' aria-current="page"' : '') + '>' +
+        '<a href="./pulse.html" class="rail-item' + (isPulse ? ' active' : '') + '" title="Index &amp; Sector Pulse (/pulse)" data-tip="Index Pulse"' + (isPulse ? ' aria-current="page"' : '') + '>' +
           '<span class="rail-ic">∿</span>' +
           '<span class="rail-lbl">Index Pulse</span>' +
         '</a>' +
-        '<a href="/sectors" class="rail-item' + (path === '/sectors' || path === '/app/sectors' ? ' active' : '') + '" title="Every sector and its stocks (/sectors)" data-tip="Sectors"' + (path === '/sectors' || path === '/app/sectors' ? ' aria-current="page"' : '') + '>' +
+        '<a href="./sectors.html" class="rail-item' + (path === '/sectors' || path === '/app/sectors' ? ' active' : '') + '" title="Every sector and its stocks (/sectors)" data-tip="Sectors"' + (path === '/sectors' || path === '/app/sectors' ? ' aria-current="page"' : '') + '>' +
           '<span class="rail-ic">▦</span>' +
           '<span class="rail-lbl">Sectors</span>' +
         '</a>' +
-        '<a href="/options" class="rail-item' + (path === '/options' || path === '/app/options' ? ' active' : '') + '" title="Option market and Ask Claude (/options)" data-tip="Options"' + (path === '/options' || path === '/app/options' ? ' aria-current="page"' : '') + '>' +
+        '<a href="./options.html" class="rail-item' + (path === '/options' || path === '/app/options' ? ' active' : '') + '" title="Option market and Ask Claude (/options)" data-tip="Options"' + (path === '/options' || path === '/app/options' ? ' aria-current="page"' : '') + '>' +
           '<span class="rail-ic">◎</span>' +
           '<span class="rail-lbl">Options</span>' +
         '</a>' +
-        '<a href="/algos" class="rail-item' + (path === '/algos' || path === '/app/algos' ? ' active' : '') + '" title="Algo Lab: build, backtest &amp; paper trade (/algos)" data-tip="Algo Lab"' + (path === '/algos' || path === '/app/algos' ? ' aria-current="page"' : '') + '>' +
+        '<a href="./algos.html" class="rail-item' + (path === '/algos' || path === '/app/algos' ? ' active' : '') + '" title="Algo Lab: build, backtest &amp; paper trade (/algos)" data-tip="Algo Lab"' + (path === '/algos' || path === '/app/algos' ? ' aria-current="page"' : '') + '>' +
           '<span class="rail-ic">⌘</span>' +
           '<span class="rail-lbl">Algo Lab</span>' +
         '</a>' +
-        '<a href="/journal" class="rail-item' + (path === '/journal' || path === '/app/journal' ? ' active' : '') + '" title="Trading Journal (/journal)" data-tip="Journal"' + (path === '/journal' || path === '/app/journal' ? ' aria-current="page"' : '') + '>' +
+        '<a href="./journal.html" class="rail-item' + (path === '/journal' || path === '/app/journal' ? ' active' : '') + '" title="Trading Journal (/journal)" data-tip="Journal"' + (path === '/journal' || path === '/app/journal' ? ' aria-current="page"' : '') + '>' +
           '<span class="rail-ic">✎</span>' +
           '<span class="rail-lbl">Journal</span>' +
         '</a>' +
-        '<a href="/calculators" class="rail-item' + (path === '/calculators' || path === '/app/calculators' ? ' active' : '') + '" title="Position size, charges, averaging, SIP (/calculators)" data-tip="Calculators"' + (path === '/calculators' || path === '/app/calculators' ? ' aria-current="page"' : '') + '>' +
+        '<a href="./calculators.html" class="rail-item' + (path === '/calculators' || path === '/app/calculators' ? ' active' : '') + '" title="Position size, charges, averaging, SIP (/calculators)" data-tip="Calculators"' + (path === '/calculators' || path === '/app/calculators' ? ' aria-current="page"' : '') + '>' +
           '<span class="rail-ic">±</span>' +
           '<span class="rail-lbl">Calculators</span>' +
         '</a>' +
@@ -134,7 +134,7 @@
           '<button type="button" class="rt-btn' + (curTheme === 'light' ? ' on' : '') + '" data-theme-set="light" title="Light theme" aria-label="Light theme">☀</button>' +
           '<button type="button" class="rt-btn' + (curTheme === 'dark' ? ' on' : '') + '" data-theme-set="dark" title="Dark theme" aria-label="Dark theme">☾</button>' +
         '</div>' +
-        '<a href="/app/settings" class="rail-item' + (isSettings ? ' active' : '') + '" id="obSettingsBtn" title="Settings · Upstox API &amp; Rules (/app/settings)" data-tip="Settings"' + (isSettings ? ' aria-current="page"' : '') + '>' +
+        '<a href="./settings.html" class="rail-item' + (isSettings ? ' active' : '') + '" id="obSettingsBtn" title="Settings · Upstox API &amp; Rules (/app/settings)" data-tip="Settings"' + (isSettings ? ' aria-current="page"' : '') + '>' +
           '<span class="rail-ic" aria-hidden="true">' +
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
               '<circle cx="12" cy="12" r="3"></circle>' +
@@ -198,7 +198,7 @@
       if (vp && vp.content.indexOf('viewport-fit') === -1) {
         vp.content += ', viewport-fit=cover';
       }
-      var assetPrefix = (typeof location !== 'undefined' && location.pathname && location.pathname.indexOf('/pulse-terminal/') === 0) ? '/pulse-terminal/' : '/';
+      var assetPrefix = './';
       ensureMeta('theme-color', '#0b0f19');
       ensureMeta('mobile-web-app-capable', 'yes');
       ensureMeta('apple-mobile-web-app-capable', 'yes');

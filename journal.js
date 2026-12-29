@@ -108,5 +108,5 @@
   };
   addEventListener('resize', render);
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  load().then(() => { const q = new URLSearchParams(location.search); if (q.has('new')) { history.replaceState(null, '', '/journal'); open(null, q.get('new').slice(0, 30)); } });
+  load().then(() => { const q = new URLSearchParams(location.search); if (q.has('new')) { history.replaceState(null, '', './journal.html'); open(null, q.get('new').slice(0, 30)); } });
 })();

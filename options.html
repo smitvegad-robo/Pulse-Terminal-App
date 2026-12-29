@@ -7,12 +7,12 @@
   <script>(function(){var m=/(?:^|;\s*)ob_theme=(light|dark)(?:;|$)/.exec(document.cookie);var l=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches;document.documentElement.setAttribute('data-theme',m?m[1]:l?'light':'dark')})()</script>
   <title>Options</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/pulse-terminal/vendor/fonts.css">
-  <link rel="stylesheet" href="/pulse-terminal/theme-ob.css">
-  <link rel="stylesheet" href="/pulse-terminal/desk.css">
-  <script defer src="/pulse-terminal/nav-rail.js"></script>
-  <script defer src="/pulse-terminal/desk.js"></script>
-<script src="/pulse-terminal/demo-api.js"></script>
+  <link rel="stylesheet" href="./vendor/fonts.css">
+  <link rel="stylesheet" href="./theme-ob.css">
+  <link rel="stylesheet" href="./desk.css">
+  <script defer src="./nav-rail.js"></script>
+  <script defer src="./desk.js"></script>
+<script src="./demo-api.js"></script>
 </head>
 <body class="has-ob-rail desk">
   <main>
@@ -50,7 +50,7 @@
             <button type="button" data-t="holdings" aria-pressed="false">Holdings</button>
           </div>
           <button type="button" class="btn" id="ktRefresh">Refresh</button>
-          <a class="btn" href="/pulse-terminal/settings.html#kotakSection">Connect in Settings</a>
+          <a class="btn" href="./settings.html#kotakSection">Connect in Settings</a>
         </div>
       </div>
       <div class="mut" id="ktNote" style="margin-bottom:8px" hidden></div>
@@ -105,7 +105,7 @@
       $('ktNote').textContent = note;
       if (!a.connected && a.mode !== 'DEMO') {
         $('ktKpis').innerHTML = '';
-        $('ktBody').innerHTML = '<p class="mut">Connect your Kotak Neo account in <a href="/pulse-terminal/settings.html#kotakSection">Settings</a> on your local app (<code>npm start</code>) to load live positions, today\'s trades, and portfolio holdings here.</p>';
+        $('ktBody').innerHTML = '<p class="mut">Connect your Kotak Neo account in <a href="./settings.html#kotakSection">Settings</a> on your local app (<code>npm start</code>) to load live positions, today\'s trades, and portfolio holdings here.</p>';
         return;
       }
       const s = a.summary || {};

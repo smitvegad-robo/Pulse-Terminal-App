@@ -38,7 +38,7 @@
   }
   const sector = (x, stocks, dir) => {
     const lead = stocks.filter(s => s.sec === x.name).sort((a, b) => (b.chg - a.chg) * dir)[0];
-    return `<a class="rank" href="/sectors#${encodeURIComponent(x.name)}"><span class="grow"><b>${esc(x.name)}</b><br><span class="mut">${x.bull} bullish, ${x.bear} bearish${lead ? `. ${dir > 0 ? 'Best' : 'Worst'}: ${esc(lead.s)} ${pct(lead.chg)}` : ''}</span></span><span class="num ${cls(x.chg)}">${pct(x.chg)}</span></a>`;
+    return `<a class="rank" href="./sectors.html#${encodeURIComponent(x.name)}"><span class="grow"><b>${esc(x.name)}</b><br><span class="mut">${x.bull} bullish, ${x.bear} bearish${lead ? `. ${dir > 0 ? 'Best' : 'Worst'}: ${esc(lead.s)} ${pct(lead.chg)}` : ''}</span></span><span class="num ${cls(x.chg)}">${pct(x.chg)}</span></a>`;
   };
 
   const me = D.market({
@@ -65,7 +65,7 @@
       $('idx').innerHTML = both.map(p => {
         const s = p.bias.side, c = s === 'BULLISH' ? 'up' : s === 'BEARISH' ? 'dn' : 'mut', stale = p.status.state === 'STALLED';
         const word = stale ? 'Data stalled' : { BULLISH: '▲ Bullish', BEARISH: '▼ Bearish', NEUTRAL: 'Neutral' }[s] || 'No reading yet';
-        return `<a href="/pulse?index=${p.index}&demo=${demo ? 1 : 0}"><span>${esc(p.name)}</span><span class="${stale ? 'warn' : c}">${word}</span><span class="big num">${p.spot ? D.inr(p.spot.ltp) : '–'}</span><span class="num ${cls(p.spot?.chg)}" style="align-self:center">${pct(p.spot?.chg)}</span></a>`;
+        return `<a href="./pulse.html?index=${p.index}&demo=${demo ? 1 : 0}"><span>${esc(p.name)}</span><span class="${stale ? 'warn' : c}">${word}</span><span class="big num">${p.spot ? D.inr(p.spot.ltp) : '–'}</span><span class="num ${cls(p.spot?.chg)}" style="align-self:center">${pct(p.spot?.chg)}</span></a>`;
       }).join('') + '<p class="mut">The bias is a reading of current buying and selling, not a forecast.</p>';
     } catch { /* the status line already reports a lost connection */ }
   }
@@ -75,7 +75,7 @@
       const s = window.TradeMath.journalStats(trades.filter(t => t.exit === null || (t.exitDate || t.date).startsWith(month)));
       $('mine').innerHTML = trades.length
         ? `<dl class="kpis" style="margin:0"><div><dt>Net after charges</dt><dd class="num ${cls(s.net)}">${money(s.net)}</dd></div><div><dt>Win rate</dt><dd class="num">${s.winRate === null ? '–' : `${Math.round(s.winRate)}%`}</dd></div><div><dt>Closed</dt><dd class="num">${s.closed}</dd></div><div><dt>Open</dt><dd class="num">${s.open}</dd></div></dl>`
-        : '<p class="mut" style="margin-bottom:12px">Log your trades to see your profit after charges and your win rate.</p><a class="btn" href="/journal?new=">Log a trade</a>';
+        : '<p class="mut" style="margin-bottom:12px">Log your trades to see your profit after charges and your win rate.</p><a class="btn" href="./journal.html?new=">Log a trade</a>';
     } catch { $('mine').innerHTML = '<p class="mut">The journal could not be loaded.</p>'; }
   }
   mine();

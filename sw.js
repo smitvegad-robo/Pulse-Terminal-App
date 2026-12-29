@@ -4,7 +4,7 @@
  * - Never caches live market, broker, or /api/* responses.
  */
 
-const CACHE_NAME = 'pulse-terminal-static-v1';
+const CACHE_NAME = 'pulse-terminal-static-v2';
 
 const isStaticAsset = (url) => {
   if (url.origin !== self.location.origin) return false;

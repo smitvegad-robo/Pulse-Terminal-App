@@ -6,10 +6,10 @@
   <meta name="color-scheme" content="light dark">
   <script>(function(){try{var m=/(?:^|;\s*)ob_theme=(light|dark)(?:;|$)/.exec(document.cookie);var ov=m?m[1]:null;var mqL=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)');var mqD=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');var sys=(mqL&&mqL.matches)?'light':(mqD&&mqD.matches)?'dark':'dark';var t=ov||sys;var r=document.documentElement;r.setAttribute('data-theme',t);r.style.colorScheme=t;var mc=document.querySelector('meta[name="color-scheme"]');if(mc)mc.content=ov||'light dark';}catch(e){}})();</script>
   <title>Edge Report · Alert Outcomes</title>
-  <link rel="stylesheet" href="/pulse-terminal/vendor/fonts.css">
-  <link rel="stylesheet" href="/pulse-terminal/theme-ob.css">
-  <link rel="stylesheet" href="/pulse-terminal/static/settings/settings.css">
-  <script defer src="/pulse-terminal/nav-rail.js"></script>
+  <link rel="stylesheet" href="./vendor/fonts.css">
+  <link rel="stylesheet" href="./theme-ob.css">
+  <link rel="stylesheet" href="./static/settings/settings.css">
+  <script defer src="./nav-rail.js"></script>
   <style>
     .edge-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .edge-controls select, .edge-controls label { font: inherit; color: var(--s-ink); }
@@ -63,7 +63,7 @@
     #obRules details { margin-top: 12px; }
     #obRules summary { cursor: pointer; color: var(--s-muted); font-size: 12px; }
   </style>
-<script src="/pulse-terminal/demo-api.js"></script>
+<script src="./demo-api.js"></script>
 </head>
 <body class="has-ob-rail settings-page edge-page">
   <main class="settings-main">
@@ -80,7 +80,7 @@
           <option value="90">90 days</option>
           <option value="365">1 year</option>
         </select>
-        <a href="/pulse-terminal/orderblock.html" class="btn-ui">← Order Block</a>
+        <a href="./orderblock.html" class="btn-ui">← Order Block</a>
       </div>
     </header>
 

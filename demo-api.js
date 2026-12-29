@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  var BASE = '/pulse-terminal/';
+  var BASE = '/Pulse-Terminal-App/';
   var origFetch = window.fetch ? window.fetch.bind(window) : null;
   var cache = {};
   var jsonRes = function(obj, status){
@@ -11,12 +11,31 @@
   };
   var loadJson = function(file){
     if (cache[file]) return Promise.resolve(cache[file]);
-    return origFetch(BASE + 'demo-data/' + file).then(function(r){ return r.json(); }).then(function(d){ cache[file] = d; return d; });
+    return origFetch('./demo-data/' + file).then(function(r){ return r.json(); }).then(function(d){ cache[file] = d; return d; });
   };
   var jKey = 'pulse_terminal_journal_v1';
   var aKey = 'pulse_terminal_algos_v1';
   var readLS = function(k, fb){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } };
   var writeLS = function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+  if (typeof window.EventSource === 'function') {
+    var OrigES = window.EventSource;
+    window.EventSource = function(url, init){
+      try {
+        var esPath = new URL(String(url), location.href).pathname;
+        if (esPath.indexOf(BASE) === 0) esPath = '/' + esPath.slice(BASE.length);
+        if (esPath === '/api/events') {
+          return {
+            url: String(url), readyState: 2, withCredentials: false,
+            onopen: null, onmessage: null, onerror: null,
+            addEventListener: function(){}, removeEventListener: function(){},
+            dispatchEvent: function(){ return false; }, close: function(){},
+          };
+        }
+      } catch {}
+      return new OrigES(url, init);
+    };
+  }
 
   if (!origFetch) return;
   window.fetch = function(input, init){

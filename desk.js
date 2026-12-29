@@ -127,7 +127,7 @@ window.Desk = (function () {
     if (!d) {
       d = document.createElement('dialog');
       d.id = 'stock';
-      d.innerHTML = '<div class="head"><div id="skHead"></div><button type="button" class="btn" id="skX">Close</button></div><canvas id="skC" role="img" aria-label="Percent change through the day"></canvas><div id="skFacts" class="kpis"></div><div class="bar" style="margin-top:14px"><a class="btn go" id="skLog">Log a trade</a><a class="btn" href="/">Open the terminal</a></div>';
+      d.innerHTML = '<div class="head"><div id="skHead"></div><button type="button" class="btn" id="skX">Close</button></div><canvas id="skC" role="img" aria-label="Percent change through the day"></canvas><div id="skFacts" class="kpis"></div><div class="bar" style="margin-top:14px"><a class="btn go" id="skLog">Log a trade</a><a class="btn" href="./orderblock.html">Open the terminal</a></div>';
       document.body.append(d);
       $('skX').onclick = () => d.close();
       d.onclick = e => { if (e.target === d) d.close(); };

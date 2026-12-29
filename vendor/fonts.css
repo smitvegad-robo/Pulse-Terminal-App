@@ -5,7 +5,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url(/pulse-terminal/vendor/fonts/inter-tight/files/inter-tight-latin-400-normal.woff2) format('woff2'), url(/pulse-terminal/vendor/fonts/inter-tight/files/inter-tight-latin-400-normal.woff) format('woff');
+  src: url(./fonts/inter-tight/files/inter-tight-latin-400-normal.woff2) format('woff2'), url(./fonts/inter-tight/files/inter-tight-latin-400-normal.woff) format('woff');
 }
 /* @fontsource/inter-tight/latin-500.css */
 /* inter-tight-latin-500-normal */
@@ -14,7 +14,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url(/pulse-terminal/vendor/fonts/inter-tight/files/inter-tight-latin-500-normal.woff2) format('woff2'), url(/pulse-terminal/vendor/fonts/inter-tight/files/inter-tight-latin-500-normal.woff) format('woff');
+  src: url(./fonts/inter-tight/files/inter-tight-latin-500-normal.woff2) format('woff2'), url(./fonts/inter-tight/files/inter-tight-latin-500-normal.woff) format('woff');
 }
 /* @fontsource/inter-tight/latin-600.css */
 /* inter-tight-latin-600-normal */
@@ -23,7 +23,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 600;
-  src: url(/pulse-terminal/vendor/fonts/inter-tight/files/inter-tight-latin-600-normal.woff2) format('woff2'), url(/pulse-terminal/vendor/fonts/inter-tight/files/inter-tight-latin-600-normal.woff) format('woff');
+  src: url(./fonts/inter-tight/files/inter-tight-latin-600-normal.woff2) format('woff2'), url(./fonts/inter-tight/files/inter-tight-latin-600-normal.woff) format('woff');
 }
 /* @fontsource/inter-tight/latin-700.css */
 /* inter-tight-latin-700-normal */
@@ -32,7 +32,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 700;
-  src: url(/pulse-terminal/vendor/fonts/inter-tight/files/inter-tight-latin-700-normal.woff2) format('woff2'), url(/pulse-terminal/vendor/fonts/inter-tight/files/inter-tight-latin-700-normal.woff) format('woff');
+  src: url(./fonts/inter-tight/files/inter-tight-latin-700-normal.woff2) format('woff2'), url(./fonts/inter-tight/files/inter-tight-latin-700-normal.woff) format('woff');
 }
 /* @fontsource/jetbrains-mono/latin-400.css */
 /* jetbrains-mono-latin-400-normal */
@@ -41,7 +41,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url(/pulse-terminal/vendor/fonts/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2) format('woff2'), url(/pulse-terminal/vendor/fonts/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff) format('woff');
+  src: url(./fonts/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2) format('woff2'), url(./fonts/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff) format('woff');
 }
 /* @fontsource/jetbrains-mono/latin-500.css */
 /* jetbrains-mono-latin-500-normal */
@@ -50,7 +50,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url(/pulse-terminal/vendor/fonts/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2) format('woff2'), url(/pulse-terminal/vendor/fonts/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff) format('woff');
+  src: url(./fonts/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2) format('woff2'), url(./fonts/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff) format('woff');
 }
 /* @fontsource/jetbrains-mono/latin-600.css */
 /* jetbrains-mono-latin-600-normal */
@@ -59,7 +59,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 600;
-  src: url(/pulse-terminal/vendor/fonts/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff2) format('woff2'), url(/pulse-terminal/vendor/fonts/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff) format('woff');
+  src: url(./fonts/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff2) format('woff2'), url(./fonts/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff) format('woff');
 }
 /* @fontsource/jetbrains-mono/latin-700.css */
 /* jetbrains-mono-latin-700-normal */
@@ -68,5 +68,5 @@
   font-style: normal;
   font-display: swap;
   font-weight: 700;
-  src: url(/pulse-terminal/vendor/fonts/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2) format('woff2'), url(/pulse-terminal/vendor/fonts/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff) format('woff');
+  src: url(./fonts/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2) format('woff2'), url(./fonts/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff) format('woff');
 }

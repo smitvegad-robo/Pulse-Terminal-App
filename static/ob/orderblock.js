@@ -272,7 +272,7 @@
     var qs = "?sector=" + encodeURIComponent(feed.filter.sector) +
              "&side=" + encodeURIComponent(feed.filter.side) +
              "&sort=" + encodeURIComponent(feed.filter.sort);
-    return fetch("/api/ob/live/snapshot" + qs, { credentials: "same-origin" })
+    return fetch("./api/ob/live/snapshot" + qs, { credentials: "same-origin" })
       .then(function (res) {
         if (!res.ok) throw new Error("feed " + res.status);
         return res.json();
@@ -298,7 +298,7 @@
   // Real-time SSE subscription to local server poll cycle & Upstox connection state
   if (!PEEK && typeof EventSource !== "undefined") {
     try {
-      var es = new EventSource("/api/events");
+      var es = new EventSource("./api/events");
       var lastPoll = 0;
       var lastTickAt = 0;
       var lastReloadAt = 0;

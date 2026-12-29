@@ -7,14 +7,14 @@
   <script>(function(){var m=/(?:^|;\s*)ob_theme=(light|dark)(?:;|$)/.exec(document.cookie);var l=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches;document.documentElement.setAttribute('data-theme',m?m[1]:l?'light':'dark')})()</script>
   <title>Home</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/pulse-terminal/vendor/fonts.css">
-  <link rel="stylesheet" href="/pulse-terminal/theme-ob.css">
-  <link rel="stylesheet" href="/pulse-terminal/desk.css">
-  <script defer src="/pulse-terminal/nav-rail.js"></script>
-  <script defer src="/pulse-terminal/trade-math.js"></script>
-  <script defer src="/pulse-terminal/desk.js"></script>
-  <script defer src="/pulse-terminal/home.js"></script>
-<script src="/pulse-terminal/demo-api.js"></script>
+  <link rel="stylesheet" href="./vendor/fonts.css">
+  <link rel="stylesheet" href="./theme-ob.css">
+  <link rel="stylesheet" href="./desk.css">
+  <script defer src="./nav-rail.js"></script>
+  <script defer src="./trade-math.js"></script>
+  <script defer src="./desk.js"></script>
+  <script defer src="./home.js"></script>
+<script src="./demo-api.js"></script>
 </head>
 <body class="has-ob-rail desk">
   <main>
@@ -22,12 +22,12 @@
     <div class="panel note" id="note" hidden></div>
     <div class="cols">
       <section class="panel c8"><div class="head"><h2>How far stocks have moved</h2><span id="sides"></span></div><canvas id="depth" style="height:210px" role="img" aria-label="Number of stocks by size of move"></canvas></section>
-      <section class="panel c4"><div class="head"><h2>Indices</h2><a href="/pulse-terminal/pulse.html" id="toPulse">Index Pulse</a></div><div class="idx" id="idx"></div></section>
-      <section class="panel c6"><div class="head"><h2 class="up">▲ Top bullish</h2><a href="/pulse-terminal/orderblock.html">Open the terminal</a></div><div id="bull"></div></section>
-      <section class="panel c6"><div class="head"><h2 class="dn">▼ Top bearish</h2><a href="/pulse-terminal/orderblock.html">Open the terminal</a></div><div id="bear"></div></section>
-      <section class="panel c4"><div class="head"><h2>Strongest sectors</h2><a href="/pulse-terminal/sectors.html">All sectors</a></div><div id="strong"></div></section>
-      <section class="panel c4"><div class="head"><h2>Weakest sectors</h2><a href="/pulse-terminal/sectors.html">All sectors</a></div><div id="weak"></div></section>
-      <section class="panel c4"><div class="head"><h2>My trades this month</h2><a href="/pulse-terminal/journal.html">Journal</a></div><div id="mine"></div></section>
+      <section class="panel c4"><div class="head"><h2>Indices</h2><a href="./pulse.html" id="toPulse">Index Pulse</a></div><div class="idx" id="idx"></div></section>
+      <section class="panel c6"><div class="head"><h2 class="up">▲ Top bullish</h2><a href="./orderblock.html">Open the terminal</a></div><div id="bull"></div></section>
+      <section class="panel c6"><div class="head"><h2 class="dn">▼ Top bearish</h2><a href="./orderblock.html">Open the terminal</a></div><div id="bear"></div></section>
+      <section class="panel c4"><div class="head"><h2>Strongest sectors</h2><a href="./sectors.html">All sectors</a></div><div id="strong"></div></section>
+      <section class="panel c4"><div class="head"><h2>Weakest sectors</h2><a href="./sectors.html">All sectors</a></div><div id="weak"></div></section>
+      <section class="panel c4"><div class="head"><h2>My trades this month</h2><a href="./journal.html">Journal</a></div><div id="mine"></div></section>
     </div>
     <footer class="mut">For market research only, not trading advice. Bullish means price above VWAP with net buying or a gain; bearish is the reverse.</footer>
   </main>
