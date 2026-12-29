@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>(function(){var m=/(?:^|;\s*)ob_theme=(light|dark)(?:;|$)/.exec(document.cookie);var l=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches;document.documentElement.setAttribute('data-theme',m?m[1]:l?'light':'dark')})()</script>
+  <title>Sectors</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/pulse-terminal/vendor/fonts.css">
+  <link rel="stylesheet" href="/pulse-terminal/theme-ob.css">
+  <link rel="stylesheet" href="/pulse-terminal/desk.css">
+  <script defer src="/pulse-terminal/nav-rail.js"></script>
+  <script defer src="/pulse-terminal/trade-math.js"></script>
+  <script defer src="/pulse-terminal/desk.js"></script>
+  <script defer src="/pulse-terminal/sectors.js"></script>
+<script src="/pulse-terminal/demo-api.js"></script>
+</head>
+<body class="has-ob-rail desk">
+  <main>
+    <header class="bar" id="bar"></header>
+    <div class="panel note" id="note" hidden></div>
+    <nav class="strip" id="strip" aria-label="Sectors, strongest first"></nav>
+    <div class="secs" id="secs"></div>
+    <footer class="mut">Bright line: sector average. Faint lines: its stocks. Darker tiles moved less. For market research only, not trading advice.</footer>
+  </main>
+</body>
+</html>

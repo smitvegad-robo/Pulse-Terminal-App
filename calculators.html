@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>(function(){var m=/(?:^|;\s*)ob_theme=(light|dark)(?:;|$)/.exec(document.cookie);var l=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches;document.documentElement.setAttribute('data-theme',m?m[1]:l?'light':'dark')})()</script>
+  <title>Calculators</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/pulse-terminal/vendor/fonts.css">
+  <link rel="stylesheet" href="/pulse-terminal/theme-ob.css">
+  <link rel="stylesheet" href="/pulse-terminal/desk.css">
+  <script defer src="/pulse-terminal/nav-rail.js"></script>
+  <script defer src="/pulse-terminal/trade-math.js"></script>
+  <script defer src="/pulse-terminal/desk.js"></script>
+  <script defer src="/pulse-terminal/calculators.js"></script>
+<script src="/pulse-terminal/demo-api.js"></script>
+</head>
+<body class="has-ob-rail desk">
+  <main>
+    <header class="bar"><h1>Calculators</h1></header>
+    <div class="cols">
+      <section class="panel c6"><div class="head"><h2>Position size and risk to reward</h2></div>
+        <form class="form" id="risk"><label>Trading capital (₹)<input name="capital" inputmode="decimal" value="200000"></label><label>Risk on this trade (%)<input name="riskPct" inputmode="decimal" value="1"></label><label>Entry price<input name="entry" inputmode="decimal" value="120"></label><label>Stop price<input name="stop" inputmode="decimal" value="100"></label><label>Target price<input name="target" inputmode="decimal" value="160"></label><label>Lot size (1 for shares)<input name="lot" inputmode="decimal" value="1"></label></form>
+        <dl class="out" id="riskO"></dl></section>
+      <section class="panel c6"><div class="head"><h2>Brokerage and taxes</h2></div>
+        <form class="form" id="fee"><label>What you trade<select name="segment"><option value="OPT">Options</option><option value="FUT">Futures</option><option value="EQ_INTRADAY">Equity intraday</option><option value="EQ_DELIVERY">Equity delivery</option></select></label><label>Quantity (units, not lots)<input name="qty" inputmode="decimal" value="100"></label><label>Buy price<input name="buy" inputmode="decimal" value="120"></label><label>Sell price<input name="sell" inputmode="decimal" value="130"></label></form>
+        <dl class="out" id="feeO"></dl><p class="mut" id="feeN" style="margin-top:10px"></p></section>
+      <section class="panel c6"><div class="head"><h2>Average price</h2><button type="button" class="btn" id="more">Add a purchase</button></div>
+        <div id="avg" style="display:grid;gap:8px"></div><dl class="out" id="avgO"></dl></section>
+      <section class="panel c6"><div class="head"><h2>Monthly SIP</h2></div>
+        <form class="form" id="sip"><label>Monthly amount (₹)<input name="monthly" inputmode="decimal" value="5000"></label><label>Yearly return you assume (%)<input name="yearlyPct" inputmode="decimal" value="10"></label><label>Years<input name="years" inputmode="decimal" value="10"></label></form>
+        <dl class="out" id="sipO"></dl><p class="mut" style="margin-top:10px">Real returns go up and down and are not guaranteed.</p></section>
+    </div>
+  </main>
+</body>
+</html>

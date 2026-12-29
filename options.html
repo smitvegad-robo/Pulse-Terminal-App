@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>(function(){var m=/(?:^|;\s*)ob_theme=(light|dark)(?:;|$)/.exec(document.cookie);var l=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches;document.documentElement.setAttribute('data-theme',m?m[1]:l?'light':'dark')})()</script>
+  <title>Options</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/pulse-terminal/vendor/fonts.css">
+  <link rel="stylesheet" href="/pulse-terminal/theme-ob.css">
+  <link rel="stylesheet" href="/pulse-terminal/desk.css">
+  <script defer src="/pulse-terminal/nav-rail.js"></script>
+  <script defer src="/pulse-terminal/desk.js"></script>
+<script src="/pulse-terminal/demo-api.js"></script>
+</head>
+<body class="has-ob-rail desk">
+  <main>
+    <header class="bar" id="bar"></header>
+    <div class="panel note" id="note" hidden></div>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Index" id="which"><button type="button" data-v="NIFTY">NIFTY 50</button><button type="button" data-v="BANKNIFTY">BANK NIFTY</button><button type="button" data-v="SENSEX">SENSEX</button></div>
+      <label class="mut" style="display:flex;align-items:center;gap:8px">Expiry <select id="exp" style="width:auto"></select></label>
+      <span class="num" id="px" style="font-size:20px;font-weight:600"></span><span class="mut" id="age"></span>
+    </div>
+    <div class="panel note" id="onote" hidden></div>
+    <section class="panel"><dl class="kpis" id="kpis" style="margin:0"></dl></section>
+    <div class="cols">
+      <section class="panel c7"><div class="head"><h2>Open positions near the price</h2><span><b class="dn">■</b> Calls &nbsp;<b class="up">■</b> Puts</span></div>
+        <canvas id="chart" style="height:430px" role="img" aria-label="Open interest in calls and puts at each strike"></canvas>
+        <p class="mut" style="margin-top:8px">Many open calls above the price often act as a ceiling, and many open puts below it as a floor. They can break.</p></section>
+      <section class="panel c5"><div class="head"><h2>Ask Claude before you trade</h2></div>
+        <label class="field">Your trade idea, if you have one<textarea id="idea" rows="4" maxlength="1500" placeholder="Example: Buy 1 lot NIFTY 25100 CE at 90, stop 65, target 140. Most I can lose today is ₹2,000."></textarea></label>
+        <label class="mut" style="display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer"><input type="checkbox" id="incAcc" checked> Include my Kotak Neo positions, trades &amp; portfolio</label>
+        <div class="bar" style="margin:12px 0"><button type="button" class="btn go" id="copy" disabled>Copy for Claude</button><a class="btn" id="open" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a><span id="done" role="status"></span></div>
+        <p class="mut">Copy, open Claude, paste and send. It works on the free plan. Start a new chat for each trade, and copy again if a few minutes have passed.</p>
+        <p class="mut" style="margin-top:10px">Reached Claude's free limit? Paste the same message into <a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a> or <a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>, and check any number it gives against this page.</p>
+        <details style="margin-top:12px"><summary style="cursor:pointer">See exactly what is copied</summary><textarea id="text" readonly rows="16" class="num" style="margin-top:8px;font-size:12px" aria-label="Message for Claude"></textarea></details></section>
+    </div>
+    <section class="panel" id="kotakPanel">
+      <div class="head">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <h2>My Kotak Neo Trades &amp; Portfolio</h2>
+          <span class="mut" id="ktBadge">Checking…</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div class="seg" role="group" aria-label="Account view" id="ktTabs">
+            <button type="button" data-t="positions" aria-pressed="true">Positions</button>
+            <button type="button" data-t="trades" aria-pressed="false">Trades</button>
+            <button type="button" data-t="holdings" aria-pressed="false">Holdings</button>
+          </div>
+          <button type="button" class="btn" id="ktRefresh">Refresh</button>
+          <a class="btn" href="/pulse-terminal/settings.html#kotakSection">Connect in Settings</a>
+        </div>
+      </div>
+      <div class="mut" id="ktNote" style="margin-bottom:8px" hidden></div>
+      <dl class="kpis" id="ktKpis" style="margin:0 0 10px"></dl>
+      <div style="overflow-x:auto" id="ktBody"></div>
+    </section>
+    <footer class="mut">For market research only, not trading advice. Claude can be wrong. Most individual F&amp;O traders lose money, so never risk more than you can afford to lose.</footer>
+  </main>
+  <script>
+  addEventListener('DOMContentLoaded', function () {
+    'use strict';
+    const D = window.Desk, { $, ok, inr, pct } = D;
+    const rawIdx = (new URLSearchParams(location.search).get('index') || 'NIFTY').toUpperCase();
+    let id = ['NIFTY', 'BANKNIFTY', 'SENSEX'].includes(rawIdx) ? rawIdx : 'NIFTY', expiry = '', data = null, seq = 0, ktTab = 'positions';
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const rs = v => (ok(v) ? `${v > 0 ? '+' : ''}₹${inr(v, 2)}` : '–');
+    const me = D.market({ title: 'Options', render() {} });
+    const big = v => (ok(v) ? Math.abs(v) >= 1e7 ? `${(v / 1e7).toFixed(2)} cr` : Math.abs(v) >= 1e5 ? `${(v / 1e5).toFixed(1)} lakh` : inr(v, 0) : '–');
+    const signed = v => (ok(v) ? `${v > 0 ? '+' : ''}${big(v)}` : '–');
+    const message = () => {
+      if (!data?.brief) return '';
+      let b = data.brief;
+      if (!$('incAcc').checked) b = b.replace(/\n\nMY KOTAK NEO POSITIONS, TRADES & PORTFOLIO[\s\S]*?(?=\n\nWHAT I WANT FROM YOU)/, '');
+      return b.replace('{{IDEA}}', () => $('idea').value.trim() || 'None yet. Tell me what the market looks like, review my open positions if any, and whether waiting is better.');
+    };
+    const fill = () => { $('text').value = message(); };
+
+    function renderAccount() {
+      const a = data?.account;
+      for (const b of $('ktTabs').children) b.setAttribute('aria-pressed', String(b.dataset.t === ktTab));
+      if (!a) {
+        $('ktBadge').textContent = 'Not loaded yet';
+        $('ktBadge').className = 'mut';
+        $('ktNote').hidden = true;
+        $('ktKpis').innerHTML = '';
+        $('ktBody').innerHTML = '<p class="mut">No account data loaded yet.</p>';
+        return;
+      }
+      const st = a.status?.state || 'NOT_CONNECTED';
+      if (st === 'DEMO') {
+        $('ktBadge').textContent = 'Simulated (DEMO)';
+        $('ktBadge').className = 'warn';
+      } else if (a.connected) {
+        $('ktBadge').textContent = st === 'PARTIAL' ? 'Connected (partial)' : 'Connected · Read-only';
+        $('ktBadge').className = st === 'PARTIAL' ? 'warn' : 'up';
+      } else {
+        $('ktBadge').textContent = 'Not connected';
+        $('ktBadge').className = 'mut';
+      }
+      const note = a.status?.note || '';
+      $('ktNote').hidden = !note;
+      $('ktNote').textContent = note;
+      if (!a.connected && a.mode !== 'DEMO') {
+        $('ktKpis').innerHTML = '';
+        $('ktBody').innerHTML = '<p class="mut">Connect your Kotak Neo account in <a href="/pulse-terminal/settings.html#kotakSection">Settings</a> on your local app (<code>npm start</code>) to load live positions, today\'s trades, and portfolio holdings here.</p>';
+        return;
+      }
+      const s = a.summary || {};
+      const k = (n, v, c = '') => `<div><dt>${n}</dt><dd class="num ${c}">${v}</dd></div>`;
+      $('ktKpis').innerHTML =
+        k('Day MTM', rs(s.totalMtm), s.totalMtm > 0 ? 'up' : s.totalMtm < 0 ? 'dn' : '') +
+        k('Unrealised', rs(s.unrealisedPnl), s.unrealisedPnl > 0 ? 'up' : s.unrealisedPnl < 0 ? 'dn' : '') +
+        k('Realised', rs(s.realisedPnl), s.realisedPnl > 0 ? 'up' : s.realisedPnl < 0 ? 'dn' : '') +
+        k('Open positions', s.openPositionsCount ?? 0) +
+        k('Today\'s trades', s.tradesCount ?? 0) +
+        k('Holdings value', ok(s.holdingsValue) ? `₹${inr(s.holdingsValue, 0)}` : '–') +
+        k('Holdings P&L', rs(s.holdingsPnl), s.holdingsPnl > 0 ? 'up' : s.holdingsPnl < 0 ? 'dn' : '');
+
+      const tbl = (heads, rowsHtml) => `<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr>${heads.map(h => `<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--d-line,#23302b);color:var(--d-mut,#8fa69a);font-weight:500">${h}</th>`).join('')}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
+      const td = (v, cls = '') => `<td class="num ${cls}" style="padding:6px 8px;border-bottom:1px solid var(--d-line,#18231f);white-space:nowrap">${v}</td>`;
+
+      if (ktTab === 'positions') {
+        const list = a.positions || [];
+        if (!list.length) { $('ktBody').innerHTML = '<p class="mut">No positions today.</p>'; return; }
+        $('ktBody').innerHTML = tbl(['Symbol', 'Product', 'Side', 'Qty', 'Avg', 'LTP', 'P&L', ''], list.map((p, i) =>
+          `<tr>${td(esc(p.symbol))}${td(esc(p.product))}${td(esc(p.side), p.side === 'LONG' ? 'up' : p.side === 'SHORT' ? 'dn' : 'mut')}${td(p.netQty)}${td(inr(p.avgPrice, 2))}${td(inr(p.ltp, 2))}${td(rs(p.pnl), p.pnl > 0 ? 'up' : p.pnl < 0 ? 'dn' : '')}${td(`<button type="button" class="btn" data-use-pos="${i}" style="padding:2px 8px;font-size:11px">Ask</button>`)}</tr>`
+        ).join(''));
+      } else if (ktTab === 'trades') {
+        const list = a.trades || [];
+        if (!list.length) { $('ktBody').innerHTML = '<p class="mut">No executed trades today.</p>'; return; }
+        $('ktBody').innerHTML = tbl(['Time', 'Side', 'Symbol', 'Product', 'Qty', 'Price', 'Value'], list.map(t =>
+          `<tr>${td(esc(t.time || '—'))}${td(esc(t.side), t.side === 'BUY' ? 'up' : 'dn')}${td(esc(t.symbol))}${td(esc(t.product))}${td(t.qty)}${td(inr(t.price, 2))}${td(`₹${inr(t.value, 0)}`)}</tr>`
+        ).join(''));
+      } else {
+        const list = a.holdings || [];
+        if (!list.length) { $('ktBody').innerHTML = '<p class="mut">No delivery holdings found.</p>'; return; }
+        $('ktBody').innerHTML = tbl(['Symbol', 'Qty', 'Avg', 'LTP', 'Value', 'P&L', 'Return'], list.map(h =>
+          `<tr>${td(esc(h.symbol))}${td(h.qty)}${td(inr(h.avgPrice, 2))}${td(inr(h.ltp, 2))}${td(`₹${inr(h.value, 0)}`)}${td(rs(h.pnl), h.pnl > 0 ? 'up' : h.pnl < 0 ? 'dn' : '')}${td(pct(h.pnlPct), h.pnlPct > 0 ? 'up' : h.pnlPct < 0 ? 'dn' : '')}</tr>`
+        ).join(''));
+      }
+    }
+
+    function render() {
+      for (const b of $('which').children) b.setAttribute('aria-pressed', String(b.dataset.v === id));
+      const o = data?.options, s = data?.status;
+      const own = s && !['DEMO', 'DEMO_ONLY', 'NOT_CONNECTED', 'CLOSED', 'LIVE'].includes(s.state); // the header already explains the others
+      $('onote').hidden = !own; $('onote').textContent = own ? s.note || '' : '';
+      const list = (data?.expiries || []).join();
+      if ($('exp').dataset.k !== list) {
+        $('exp').dataset.k = list;
+        $('exp').replaceChildren(...(data?.expiries || []).map(e => new Option(new Date(e + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }), e)));
+      }
+      if (o) $('exp').value = o.expiry;
+      $('copy').disabled = !data?.brief;
+      $('px').textContent = o ? inr(o.spot) : '';
+      $('age').textContent = o && data.mode === 'LIVE' ? `Option prices from ${new Date(o.at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false })}` : '';
+      const k = (n, v, t) => `<div title="${t}"><dt>${n}</dt><dd class="num">${v}</dd></div>`;
+      $('kpis').innerHTML = o ? k('Put-call ratio', ok(o.pcrOi) ? o.pcrOi.toFixed(2) : '–', 'Open puts divided by open calls, all strikes') + k('By volume', ok(o.pcrVol) ? o.pcrVol.toFixed(2) : '–', 'Puts traded today divided by calls traded') +
+        k('Likely ceiling', o.resistance[0]?.strike ?? '–', 'Most open calls at or above the price') + k('Likely floor', o.support[0]?.strike ?? '–', 'Most open puts at or below the price') + k('Expected move', ok(o.movePct) ? `±${o.movePct}%` : '–', 'What call and put prices together imply by expiry') +
+        k('Volatility', ok(o.atmIv) ? `${o.atmIv}%` : '–', 'Implied volatility at the nearest strike') + k('Max pain', o.maxPain ?? '–', 'Strike where option buyers as a group are paid least') + k('Calls added', signed(o.callOiChg), 'Change in open calls') + k('Puts added', signed(o.putOiChg), 'Change in open puts') + k('Days left', o.daysLeft === 0 ? 'Today' : o.daysLeft, 'Calendar days to expiry') : '<p class="mut">No option data yet.</p>';
+      renderAccount();
+      fill();
+      draw();
+    }
+    function draw() {
+      const [c, w, h] = D.ctx($('chart')), P = D.colors(), o = data?.options;
+      c.font = "12px 'JetBrains Mono', monospace";
+      if (!o) { c.fillStyle = P.mut; c.fillText('No option data yet', 4, 24); return; }
+      const rows = [...o.rows].reverse(), rh = h / rows.length, mid = w / 2, room = mid - 40, max = Math.max(1, ...rows.flatMap(x => [x.callOi, x.putOi]));
+      rows.forEach((x, i) => {
+        const y = i * rh, bh = Math.max(4, rh - 7), cw = (x.callOi / max) * room, pw = (x.putOi / max) * room, at = x.strike === o.atm;
+        if (at) { c.fillStyle = P.line; c.fillRect(0, y, w, rh); }
+        c.globalAlpha = 0.85; c.fillStyle = P.dn; c.fillRect(mid - 36 - cw, y + 3.5, cw, bh); c.fillStyle = P.up; c.fillRect(mid + 36, y + 3.5, pw, bh); c.globalAlpha = 1;
+        c.fillStyle = at ? P.ink : P.mut; c.textAlign = 'center'; c.fillText(x.strike, mid, y + rh / 2 + 4);
+      });
+      // the price between two strikes
+      const up = rows.findIndex(x => x.strike <= o.spot);
+      if (up > 0) { const a = rows[up - 1].strike, b = rows[up].strike, y = (up - 0.5 + (a - o.spot) / (a - b)) * rh; c.strokeStyle = P.amber; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); c.setLineDash([]); c.fillStyle = P.amber; c.textAlign = 'left'; c.fillText('Price now', 2, y - 4); }
+      c.textAlign = 'left';
+    }
+    async function load() {
+      const my = ++seq;
+      try {
+        const d = await D.api(`/api/options?index=${id}&expiry=${encodeURIComponent(expiry)}${me.demo ? '&demo=1' : ''}`);
+        if (my !== seq) return;
+        data = d;
+      } catch { return; /* the header reports a lost connection */ }
+      render();
+    }
+    $('which').onclick = e => { if (!e.target.dataset.v) return; id = e.target.dataset.v; expiry = ''; data = null; render(); load(); };
+    $('exp').onchange = e => { expiry = e.target.value; load(); };
+    $('idea').oninput = fill;
+    $('incAcc').onchange = fill;
+    $('ktTabs').onclick = e => { if (!e.target.dataset.t) return; ktTab = e.target.dataset.t; renderAccount(); };
+    $('ktRefresh').onclick = async () => {
+      try {
+        const a = await D.api(`/api/options/account?refresh=1${me.demo ? '&demo=1' : ''}`);
+        if (data) { data.account = a; renderAccount(); }
+        await load();
+      } catch {}
+    };
+    $('ktBody').onclick = e => {
+      const idx = e.target?.dataset?.usePos;
+      if (idx === undefined || !data?.account?.positions?.[Number(idx)]) return;
+      const p = data.account.positions[Number(idx)];
+      $('idea').value = `Review my ${p.side} position: ${p.symbol} (${p.product}), qty ${Math.abs(p.netQty)}, avg ₹${inr(p.avgPrice, 2)}, LTP ₹${inr(p.ltp, 2)}, P&L ${rs(p.pnl)}. Should I hold, trim, or exit?`;
+      fill();
+      $('idea').focus();
+    };
+    $('copy').onclick = async () => {
+      await load(); // the newest numbers
+      const t = message();
+      let copied = false;
+      try { await navigator.clipboard.writeText(t); copied = true; } catch { /* blocked, for example inside a frame */ }
+      if (!copied) { const x = $('text'); x.closest('details').open = true; x.focus(); x.select(); try { copied = document.execCommand('copy'); } catch { /* the text is selected */ } }
+      $('done').className = copied ? 'up' : 'warn';
+      $('done').textContent = copied ? 'Copied. Now paste it into Claude.' : 'Press Ctrl+C to copy the selected text.';
+      setTimeout(() => ($('done').textContent = ''), 8000);
+    };
+    addEventListener('resize', draw);
+    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    // the header can switch Live to Demo by itself: follow it at once
+    let was = me.demo;
+    setInterval(() => { if (me.demo !== was) { was = me.demo; expiry = ''; load(); } }, 200);
+    (async function loop() { if (!document.hidden) await load(); setTimeout(loop, 5000); })();
+  });
+  </script>
+</body>
+</html>

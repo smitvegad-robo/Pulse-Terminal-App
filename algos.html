@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>(function(){var m=/(?:^|;\s*)ob_theme=(light|dark)(?:;|$)/.exec(document.cookie);var l=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches;document.documentElement.setAttribute('data-theme',m?m[1]:l?'light':'dark')})()</script>
+  <title>Algo Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/pulse-terminal/vendor/fonts.css">
+  <link rel="stylesheet" href="/pulse-terminal/theme-ob.css">
+  <link rel="stylesheet" href="/pulse-terminal/desk.css">
+  <script defer src="/pulse-terminal/nav-rail.js"></script>
+  <script defer src="/pulse-terminal/desk.js"></script>
+  <style>
+    .algo-layout { display: grid; gap: 14px; grid-template-columns: 290px minmax(0, 1fr); align-items: start; }
+    .algo-list { display: grid; gap: 6px; }
+    .algo-card { width: 100%; text-align: left; background: var(--bg); color: inherit; border: 1px solid var(--hair); border-radius: 5px; padding: 10px 12px; cursor: pointer; display: grid; gap: 4px; }
+    .algo-card:hover { border-color: var(--ink-3); }
+    .algo-card.on { border-color: var(--bull); background: color-mix(in srgb, var(--bull) 8%, var(--bg)); }
+    .algo-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .algo-card-name { font-weight: 600; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .algo-card-meta { font-size: 12px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 8px; }
+    .tpl-list { display: grid; gap: 6px; margin-top: 8px; }
+    .tpl-btn { width: 100%; text-align: left; background: none; color: inherit; border: 1px dashed var(--hair); border-radius: 5px; padding: 8px 10px; cursor: pointer; font-size: 12.5px; display: grid; gap: 2px; }
+    .tpl-btn:hover { border-color: var(--ink-2); background: var(--raised); }
+    .rule-rows { display: grid; gap: 8px; }
+    .rule-row { display: grid; grid-template-columns: minmax(0, 1.35fr) 150px minmax(0, 1.35fr) 34px; gap: 8px; align-items: start; padding: 8px; background: var(--bg); border: 1px solid var(--hair); border-radius: 5px; }
+    .operand-box { display: grid; gap: 6px; }
+    .operand-params { display: flex; flex-wrap: wrap; gap: 6px; }
+    .operand-params label { display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--ink-2); }
+    .operand-params input { width: 68px; padding: 4px 6px; font-size: 12px; }
+    .rule-del { padding: 6px 0; text-align: center; }
+    .rule-summary { background: var(--bg); border: 1px solid var(--hair); border-radius: 5px; padding: 10px 12px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+    .rule-summary strong { color: var(--ink); }
+    .check-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--hair); font-size: 13px; }
+    .check-row:first-child { border-top: 0; }
+    .ind-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px; }
+    .ind-tile { background: var(--bg); border: 1px solid var(--hair); border-radius: 5px; padding: 8px 10px; }
+    .ind-tile small { display: block; color: var(--ink-2); font-size: 11.5px; }
+    .ind-tile b { font-size: 15px; }
+    .event-log { max-height: 220px; overflow-y: auto; display: grid; gap: 6px; font-size: 12.5px; }
+    .event-item { padding: 6px 8px; background: var(--bg); border: 1px solid var(--hair); border-radius: 4px; display: flex; gap: 8px; }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--ink-2); }
+    .legend-row span { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
+    .mini-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 10px; }
+    .mini-grid label { display: grid; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
+    .status-line { font-size: 12.5px; min-height: 18px; }
+    .desk canvas.algo-chart { height: 270px; }
+    .desk canvas.algo-eq { height: 210px; }
+    @media (max-width: 1020px) {
+      .algo-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .rule-row { grid-template-columns: 1fr; }
+      .rule-del { width: 100%; }
+    }
+  </style>
+<script src="/pulse-terminal/demo-api.js"></script>
+</head>
+<body class="has-ob-rail desk">
+  <main>
+    <header class="bar">
+      <h1>Algo Lab</h1>
+      <div class="seg" role="tablist" aria-label="Algo Lab views" id="algoTabs">
+        <button type="button" role="tab" data-tab="builder" aria-selected="true" aria-pressed="true">Strategy Builder</button>
+        <button type="button" role="tab" data-tab="backtest" aria-selected="false" aria-pressed="false">Backtest</button>
+        <button type="button" role="tab" data-tab="paper" aria-selected="false" aria-pressed="false">Live Paper Trade</button>
+      </div>
+      <div class="end bar">
+        <span id="feedBadge" class="warn">Checking…</span>
+        <button type="button" class="btn" id="newBtn">New Strategy</button>
+        <button type="button" class="btn" id="briefBtn">Copy for Claude</button>
+      </div>
+    </header>
+
+    <div class="panel note" id="dataNote">Loading strategy engine…</div>
+
+    <div class="algo-layout">
+      <aside class="panel" style="display:grid;gap:14px">
+        <div>
+          <div class="head" style="margin-bottom:8px">
+            <h2>Saved Strategies</h2>
+            <span class="mut num" id="stratCount">0</span>
+          </div>
+          <div class="algo-list" id="stratList"></div>
+        </div>
+        <div style="border-top:1px solid var(--hair);padding-top:12px">
+          <h2>Starter Templates</h2>
+          <p class="mut" style="font-size:12px;margin-top:2px">Click to load a preset and customize its indicators.</p>
+          <div class="tpl-list" id="tplList"></div>
+        </div>
+      </aside>
+
+      <section style="display:grid;gap:14px;min-width:0">
+        <!-- TAB 1: STRATEGY BUILDER -->
+        <div id="tab-builder" class="panel" style="display:grid;gap:14px">
+          <div class="head" style="margin-bottom:0">
+            <h2 id="editorHeading">Strategy Rules</h2>
+            <div class="bar">
+              <button type="button" class="btn go" id="saveBtn">Save Strategy</button>
+              <button type="button" class="btn" id="saveRunBtn">Save &amp; Backtest</button>
+              <button type="button" class="btn bad" id="delBtn" hidden>Delete</button>
+            </div>
+          </div>
+          <div class="status-line" id="editorStatus" role="status"></div>
+
+          <div class="form">
+            <label style="grid-column:span 2">Strategy Name<input id="fName" maxlength="80" placeholder="Example: NIFTY EMA 9/21 + VWAP"></label>
+            <label>Market / Symbol<input id="fSymbol" list="symbolList" maxlength="20" placeholder="NIFTY"><datalist id="symbolList"></datalist></label>
+            <label>Timeframe
+              <select id="fTimeframe">
+                <option value="1">1 min</option>
+                <option value="3">3 min</option>
+                <option value="5" selected>5 min</option>
+                <option value="15">15 min</option>
+              </select>
+            </label>
+            <label>Direction
+              <select id="fDirection">
+                <option value="BOTH">Both (Long &amp; Short)</option>
+                <option value="LONG">Long Only</option>
+                <option value="SHORT">Short Only</option>
+              </select>
+            </label>
+            <label>Entry Start (IST)<input id="fStart" type="time" value="09:20"></label>
+            <label>Entry End (IST)<input id="fEnd" type="time" value="14:45"></label>
+            <label>Square-off (IST)<input id="fSquareOff" type="time" value="15:15"></label>
+            <label class="wide">Strategy Notes / Idea<input id="fDesc" maxlength="300" placeholder="Optional: what market regime this works best in"></label>
+          </div>
+
+          <div class="rule-summary" id="ruleSummary"></div>
+
+          <div style="display:grid;gap:8px">
+            <div class="head" style="margin-bottom:0">
+              <h2>Entry Rules <span class="mut" style="font-weight:400;font-size:12.5px">(ALL must match on closed candle)</span></h2>
+              <button type="button" class="btn" id="addEntryBtn">+ Add Rule</button>
+            </div>
+            <div class="rule-rows" id="entryRulesBox"></div>
+            <label class="mut" style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer">
+              <input type="checkbox" id="fMirror" checked style="width:auto">
+              Auto-mirror rules for Short entries (swaps crosses, &gt;/&lt;, ORB High/Low, BB Upper/Lower, RSI 100−x)
+            </label>
+          </div>
+
+          <div style="display:grid;gap:8px;border-top:1px solid var(--hair);padding-top:12px">
+            <div class="head" style="margin-bottom:0">
+              <h2>Optional Indicator Exit Rules <span class="mut" style="font-weight:400;font-size:12.5px">(in addition to SL, Target &amp; square-off)</span></h2>
+              <button type="button" class="btn" id="addExitBtn">+ Add Exit Rule</button>
+            </div>
+            <div class="rule-rows" id="exitRulesBox"></div>
+          </div>
+
+          <div style="display:grid;gap:10px;border-top:1px solid var(--hair);padding-top:12px">
+            <h2>Risk &amp; Transaction Costs</h2>
+            <div class="mini-grid">
+              <label>Stop-loss Type
+                <select id="fSlType">
+                  <option value="PERCENT">Percent (%)</option>
+                  <option value="POINTS">Points</option>
+                  <option value="ATR">ATR multiple</option>
+                </select>
+              </label>
+              <label>Stop-loss Value<input id="fSlVal" type="number" step="0.05" min="0.05" value="0.3"></label>
+              <label>Target Type
+                <select id="fTgtType">
+                  <option value="RR">Risk : Reward (R)</option>
+                  <option value="PERCENT">Percent (%)</option>
+                  <option value="POINTS">Points</option>
+                  <option value="ATR">ATR multiple</option>
+                </select>
+              </label>
+              <label>Target Value<input id="fTgtVal" type="number" step="0.1" min="0.1" value="2"></label>
+              <label>Quantity / Lot Size<input id="fQty" type="number" step="1" min="1" value="65"></label>
+              <label>Max Trades / Day<input id="fMaxTrades" type="number" step="1" min="1" max="20" value="3"></label>
+              <label>Trailing SL (%)<input id="fTrail" type="number" step="0.05" min="0" value="0"></label>
+              <label>Slippage (bps/side)<input id="fSlip" type="number" step="0.5" min="0" value="2"></label>
+              <label>Brokerage (₹/order)<input id="fBrok" type="number" step="1" min="0" value="20"></label>
+              <label>Taxes/Fees (bps)<input id="fTax" type="number" step="0.5" min="0" value="3"></label>
+            </div>
+          </div>
+
+          <details style="border-top:1px solid var(--hair);padding-top:10px">
+            <summary style="cursor:pointer;font-size:13px;color:var(--ink-2)">View / Import Strategy JSON</summary>
+            <textarea id="jsonBox" rows="8" class="num" style="margin-top:8px;font-size:12px" aria-label="Strategy JSON"></textarea>
+            <div class="bar" style="margin-top:8px">
+              <button type="button" class="btn" id="applyJsonBtn">Load JSON into Form</button>
+              <span class="mut" id="jsonStatus"></span>
+            </div>
+          </details>
+        </div>
+
+        <!-- TAB 2: BACKTEST -->
+        <div id="tab-backtest" style="display:grid;gap:14px" hidden>
+          <section class="panel" style="display:grid;gap:12px">
+            <div class="head" style="margin-bottom:0">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <h2>Backtest Results</h2>
+                <span id="btBadge" class="mut">Not run yet</span>
+              </div>
+              <div class="bar">
+                <label class="mut" style="display:flex;align-items:center;gap:6px;font-size:13px">Sessions
+                  <select id="btSessions" style="width:auto">
+                    <option value="5">5 days</option>
+                    <option value="10" selected>10 days</option>
+                    <option value="20">20 days</option>
+                    <option value="30">30 days</option>
+                  </select>
+                </label>
+                <button type="button" class="btn go" id="runBtBtn">Run Backtest</button>
+              </div>
+            </div>
+            <p class="mut" id="btNote" style="font-size:12.5px">Select a strategy and run a causal backtest. Entries fire on the next bar's open after a closed candle signal, with conservative stop-first exits and brokerage/slippage deducted.</p>
+            <dl class="kpis" id="btKpis" style="margin:0"></dl>
+          </section>
+
+          <section class="panel">
+            <div class="head"><h2>Cumulative Net P&amp;L (Equity Curve)</h2><span class="mut" id="eqMeta"></span></div>
+            <canvas id="eqChart" class="algo-eq" role="img" aria-label="Strategy equity curve"></canvas>
+          </section>
+
+          <section class="panel">
+            <div class="head">
+              <h2>Last Session Candles &amp; Indicator Signals</h2>
+              <div class="legend-row" id="ovLegend"></div>
+            </div>
+            <canvas id="sigChart" class="algo-chart" role="img" aria-label="Price candles with indicator overlays and entry/exit markers"></canvas>
+            <p class="mut" style="margin-top:6px;font-size:12px">▲ Green = long entry / short exit · ▼ Red = short entry / long exit. Indicators (VWAP, EMA, SMA, Supertrend, Bollinger, ORB) match your active rules.</p>
+          </section>
+
+          <section class="panel">
+            <div class="head"><h2>Backtest Trade History</h2><span class="mut" id="btTradeCount"></span></div>
+            <div class="wrap" id="btTradesBox"></div>
+          </section>
+        </div>
+
+        <!-- TAB 3: LIVE PAPER TRADING -->
+        <div id="tab-paper" style="display:grid;gap:14px" hidden>
+          <section class="panel" style="display:grid;gap:12px">
+            <div class="head" style="margin-bottom:0">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <h2>Paper Trading Runner</h2>
+                <span id="ptBadge" class="mut">Stopped</span>
+                <span class="mut" style="font-size:12px">Paper-only · No real orders are ever placed</span>
+              </div>
+              <div class="bar">
+                <button type="button" class="btn go" id="ptStartBtn">Start</button>
+                <button type="button" class="btn" id="ptStepBtn">Step Next Bar</button>
+                <button type="button" class="btn" id="ptStopBtn">Pause</button>
+                <button type="button" class="btn bad" id="ptResetBtn">Reset</button>
+                <label class="mut" style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer">
+                  <input type="checkbox" id="ptAuto" style="width:auto"> Auto-step (4s)
+                </label>
+              </div>
+            </div>
+            <div class="status-line" id="ptStatus" role="status"></div>
+            <dl class="kpis" id="ptKpis" style="margin:0"></dl>
+          </section>
+
+          <div class="cols">
+            <section class="panel c6">
+              <div class="head"><h2>Live Indicator Values</h2><span class="mut" id="ptSourceLabel"></span></div>
+              <div class="ind-grid" id="ptIndGrid"></div>
+            </section>
+            <section class="panel c6">
+              <div class="head"><h2>Rule Checklist (Current Closed Bar)</h2></div>
+              <div id="ptRuleChecks"></div>
+            </section>
+          </div>
+
+          <div class="cols">
+            <section class="panel c7">
+              <div class="head"><h2>Virtual Paper Trades</h2><span class="mut" id="ptTradeCount"></span></div>
+              <div class="wrap" id="ptTradesBox"></div>
+            </section>
+            <section class="panel c5">
+              <div class="head"><h2>Runner Activity Log</h2></div>
+              <div class="event-log" id="ptLog"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="mut">For strategy research and paper trading only. Simulated backtests do not guarantee live results. Real Upstox historical and intraday candles run locally when you connect Upstox in Settings.</footer>
+  </main>
+
+  <dialog id="briefDlg">
+    <div class="head"><h2>Strategy Brief for Claude</h2><button type="button" class="btn" id="briefClose">Close</button></div>
+    <p class="mut" style="margin-bottom:8px;font-size:13px">Includes your exact rules, indicators, latest backtest results, and paper-trading status.</p>
+    <textarea id="briefText" readonly rows="18" class="num" style="font-size:12px" aria-label="Strategy brief"></textarea>
+    <div class="bar" style="margin-top:10px">
+      <button type="button" class="btn go" id="briefCopyBtn">Copy Text</button>
+      <a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a>
+      <span id="briefCopied" role="status"></span>
+    </div>
+  </dialog>
+
+  <script>
+  addEventListener('DOMContentLoaded', function () {
+    'use strict';
+    const D = window.Desk, { $, esc, ok, inr, money, cls, api, ctx, colors } = D;
+
+    let meta = { indicators: [], operators: [], indices: [], popularStocks: [], templates: [], upstoxConnected: false, preview: true };
+    let strategies = [];
+    let activeId = null;
+    let draft = null;
+    let lastBacktest = null;
+    let paperData = null;
+    let activeTab = 'builder';
+    let autoTimer = null;
+
+    const rs = v => (ok(v) ? `${v > 0 ? '+' : ''}₹${inr(v, 2)}` : '–');
+    const indSpec = type => meta.indicators.find(x => x.id === type) || meta.indicators[0];
+
+    function defaultOperand(type) {
+      const s = indSpec(type);
+      const out = { type: s.id };
+      for (const p of (s.params || [])) out[p.key] = p.default;
+      return out;
+    }
+
+    function opLabel(op) {
+      if (!op) return '?';
+      switch (op.type) {
+        case 'EMA': return `EMA(${op.period})`;
+        case 'SMA': return `SMA(${op.period})`;
+        case 'RSI': return `RSI(${op.period})`;
+        case 'ATR': return `ATR(${op.period})`;
+        case 'VOL_SMA': return `VolSMA(${op.period})`;
+        case 'SUPERTREND': return `Supertrend(${op.period},${op.mult})`;
+        case 'MACD': return `MACD(${op.fast},${op.slow},${op.signal})`;
+        case 'MACD_SIGNAL': return `MACDSig(${op.fast},${op.slow},${op.signal})`;
+        case 'MACD_HIST': return `MACDHist(${op.fast},${op.slow},${op.signal})`;
+        case 'BB_UPPER': return `BB Upper(${op.period},${op.stdDev})`;
+        case 'BB_MID': return `BB Mid(${op.period})`;
+        case 'BB_LOWER': return `BB Lower(${op.period},${op.stdDev})`;
+        case 'ORB_HIGH': return `ORB High(${op.minutes}m)`;
+        case 'ORB_LOW': return `ORB Low(${op.minutes}m)`;
+        case 'NUMBER': return String(op.value);
+        default: return op.type;
+      }
+    }
+
+    function setTab(tab) {
+      activeTab = tab;
+      for (const btn of $('algoTabs').children) {
+        const on = btn.dataset.tab === tab;
+        btn.setAttribute('aria-selected', String(on));
+        btn.setAttribute('aria-pressed', String(on));
+      }
+      $('tab-builder').hidden = tab !== 'builder';
+      $('tab-backtest').hidden = tab !== 'backtest';
+      $('tab-paper').hidden = tab !== 'paper';
+      if (tab === 'backtest') {
+        requestAnimationFrame(() => drawBacktestCharts());
+      }
+      if (tab === 'paper') renderPaper();
+    }
+
+    function cloneStrategy(s) {
+      return JSON.parse(JSON.stringify(s));
+    }
+
+    function makeEmptyStrategy() {
+      return {
+        name: 'My Custom Strategy',
+        description: '',
+        symbol: 'NIFTY',
+        timeframe: 5,
+        direction: 'BOTH',
+        entryWindow: { start: '09:20', end: '14:45' },
+        squareOff: '15:15',
+        autoMirrorShort: true,
+        entryRules: [
+          { left: { type: 'EMA', period: 9 }, op: 'cross_above', right: { type: 'EMA', period: 21 } },
+          { left: { type: 'CLOSE' }, op: 'gt', right: { type: 'VWAP' } },
+        ],
+        shortEntryRules: [],
+        exitRules: [],
+        risk: { slType: 'PERCENT', slValue: 0.3, targetType: 'RR', targetValue: 2, qty: 65, maxTradesPerDay: 3, trailingSlPercent: 0 },
+        costs: { slippageBps: 2, brokeragePerOrder: 20, taxBps: 3 },
+      };
+    }
+
+    function updateSummary() {
+      if (!draft) return;
+      const opText = id => (meta.operators.find(o => o.id === id) || {}).label || id;
+      const rulesTxt = draft.entryRules.map(r => `<strong>${esc(opLabel(r.left))}</strong> ${esc(opText(r.op))} <strong>${esc(opLabel(r.right))}</strong>`).join(' AND ');
+      const exitsTxt = draft.exitRules?.length
+        ? ' · Exit if ' + draft.exitRules.map(r => `${esc(opLabel(r.left))} ${esc(opText(r.op))} ${esc(opLabel(r.right))}`).join(' AND ')
+        : '';
+      $('ruleSummary').innerHTML =
+        `<strong>${esc(draft.symbol || 'NIFTY')} ${draft.timeframe}m (${esc(draft.direction)})</strong> · ` +
+        `Enter ${esc(draft.entryWindow.start)}–${esc(draft.entryWindow.end)} IST when ${rulesTxt || 'no rules'} · ` +
+        `SL ${draft.risk.slValue} ${esc(draft.risk.slType)}, Target ${draft.risk.targetValue} ${esc(draft.risk.targetType)}, Qty ${draft.risk.qty}, Sq-off ${esc(draft.squareOff)} IST${exitsTxt}.`;
+      $('jsonBox').value = JSON.stringify(draft, null, 2);
+    }
+
+    function renderOperand(kind, idx, side, op) {
+      const spec = indSpec(op.type);
+      const opts = meta.indicators.map(ind => `<option value="${esc(ind.id)}"${ind.id === op.type ? ' selected' : ''}>${esc(ind.label)}</option>`).join('');
+      const paramsHtml = (spec.params || []).map(p => {
+        const val = op[p.key] ?? p.default;
+        const step = p.key === 'period' || p.key === 'fast' || p.key === 'slow' || p.key === 'signal' || p.key === 'minutes' ? '1' : '0.1';
+        return `<label>${esc(p.label)} <input type="number" step="${step}" data-k="${kind}" data-i="${idx}" data-s="${side}" data-p="${esc(p.key)}" value="${esc(val)}"></label>`;
+      }).join('');
+      return `<div class="operand-box"><select data-k="${kind}" data-i="${idx}" data-s="${side}" data-role="type">${opts}</select>${paramsHtml ? `<div class="operand-params">${paramsHtml}</div>` : ''}</div>`;
+    }
+
+    function renderRuleList(kind, boxId, rules) {
+      const box = $(boxId);
+      if (!rules.length) {
+        box.innerHTML = `<p class="mut" style="font-size:12.5px">${kind === 'entry' ? 'Add at least one entry condition.' : 'No indicator exit rules (using SL, Target & square-off only).'}</p>`;
+        return;
+      }
+      box.innerHTML = rules.map((r, i) => {
+        const ops = meta.operators.map(o => `<option value="${esc(o.id)}"${o.id === r.op ? ' selected' : ''}>${esc(o.label)}</option>`).join('');
+        return `<div class="rule-row">${renderOperand(kind, i, 'left', r.left)}<select data-k="${kind}" data-i="${i}" data-role="op">${ops}</select>${renderOperand(kind, i, 'right', r.right)}<button type="button" class="btn rule-del" data-del="${kind}:${i}" title="Remove rule" aria-label="Remove rule">×</button></div>`;
+      }).join('');
+    }
+
+    function populateForm() {
+      if (!draft) return;
+      $('editorHeading').textContent = activeId ? `Editing: ${draft.name}` : 'New Strategy';
+      $('delBtn').hidden = !activeId;
+      $('fName').value = draft.name || '';
+      $('fSymbol').value = draft.symbol || 'NIFTY';
+      $('fTimeframe').value = String(draft.timeframe || 5);
+      $('fDirection').value = draft.direction || 'BOTH';
+      $('fStart').value = draft.entryWindow?.start || '09:20';
+      $('fEnd').value = draft.entryWindow?.end || '14:45';
+      $('fSquareOff').value = draft.squareOff || '15:15';
+      $('fDesc').value = draft.description || '';
+      $('fMirror').checked = draft.autoMirrorShort !== false;
+      $('fSlType').value = draft.risk?.slType || 'PERCENT';
+      $('fSlVal').value = draft.risk?.slValue ?? 0.3;
+      $('fTgtType').value = draft.risk?.targetType || 'RR';
+      $('fTgtVal').value = draft.risk?.targetValue ?? 2;
+      $('fQty').value = draft.risk?.qty ?? 65;
+      $('fMaxTrades').value = draft.risk?.maxTradesPerDay ?? 3;
+      $('fTrail').value = draft.risk?.trailingSlPercent ?? 0;
+      $('fSlip').value = draft.costs?.slippageBps ?? 2;
+      $('fBrok').value = draft.costs?.brokeragePerOrder ?? 20;
+      $('fTax').value = draft.costs?.taxBps ?? 3;
+      renderRuleList('entry', 'entryRulesBox', draft.entryRules);
+      renderRuleList('exit', 'exitRulesBox', draft.exitRules || []);
+      updateSummary();
+    }
+
+    function syncScalarsToDraft() {
+      if (!draft) return;
+      draft.name = $('fName').value.trim();
+      draft.symbol = $('fSymbol').value.trim().toUpperCase();
+      draft.timeframe = Number($('fTimeframe').value) || 5;
+      draft.direction = $('fDirection').value;
+      draft.entryWindow = { start: $('fStart').value || '09:20', end: $('fEnd').value || '14:45' };
+      draft.squareOff = $('fSquareOff').value || '15:15';
+      draft.description = $('fDesc').value.trim();
+      draft.autoMirrorShort = $('fMirror').checked;
+      draft.risk = {
+        slType: $('fSlType').value,
+        slValue: Number($('fSlVal').value),
+        targetType: $('fTgtType').value,
+        targetValue: Number($('fTgtVal').value),
+        qty: Number($('fQty').value),
+        maxTradesPerDay: Number($('fMaxTrades').value),
+        trailingSlPercent: Number($('fTrail').value),
+      };
+      draft.costs = {
+        slippageBps: Number($('fSlip').value),
+        brokeragePerOrder: Number($('fBrok').value),
+        taxBps: Number($('fTax').value),
+      };
+      updateSummary();
+    }
+
+    function renderStrategyList() {
+      $('stratCount').textContent = String(strategies.length);
+      if (!strategies.length) {
+        $('stratList').innerHTML = '<p class="mut" style="font-size:12.5px">No saved strategies yet.</p>';
+        return;
+      }
+      $('stratList').innerHTML = strategies.map(s => {
+        const lr = s.lastRun;
+        const pnlHtml = lr ? `<span class="num ${cls(lr.netPnl)}">${money(lr.netPnl, 0)}</span>` : '<span class="mut">No run</span>';
+        const pBadge = s.paperStatus === 'RUNNING' ? ' · <span class="up">Paper LIVE</span>' : '';
+        return `<button type="button" class="algo-card${s.id === activeId ? ' on' : ''}" data-open="${s.id}">` +
+          `<div class="algo-card-top"><span class="algo-card-name">${esc(s.name)}</span>${pnlHtml}</div>` +
+          `<div class="algo-card-meta"><span>${esc(s.symbol)} · ${s.timeframe}m · ${esc(s.direction)}${pBadge}</span><span>${lr ? `${lr.winRate}% (${lr.totalTrades})` : '–'}</span></div>` +
+        `</button>`;
+      }).join('');
+    }
+
+    function renderTemplates() {
+      $('tplList').innerHTML = meta.templates.map((t, i) =>
+        `<button type="button" class="tpl-btn" data-tpl="${i}"><strong>${esc(t.name)}</strong><span class="mut">${esc(t.symbol)} · ${t.timeframe}m · ${esc(t.direction)}</span></button>`
+      ).join('');
+    }
+
+    function renderBacktest() {
+      const bt = lastBacktest;
+      if (!bt || !bt.summary) {
+        $('btBadge').textContent = 'Not run yet';
+        $('btBadge').className = 'mut';
+        $('btKpis').innerHTML = '';
+        $('btTradesBox').innerHTML = '<p class="mut">Click "Run Backtest" to evaluate this strategy bar by bar.</p>';
+        $('eqMeta').textContent = '';
+        $('btTradeCount').textContent = '';
+        $('ovLegend').innerHTML = '';
+        return;
+      }
+      const s = bt.summary, dm = bt.dataMeta || {};
+      $('btBadge').textContent = dm.source === 'UPSTOX' ? `Real Upstox · ${dm.sessions}d` : `Simulated (DEMO) · ${dm.sessions}d`;
+      $('btBadge').className = dm.source === 'UPSTOX' ? 'up' : 'warn';
+      $('btNote').textContent = dm.note || '';
+      const k = (n, v, c = '') => `<div><dt>${n}</dt><dd class="num ${c}">${v}</dd></div>`;
+      $('btKpis').innerHTML =
+        k('Net P&L', rs(s.netPnl), cls(s.netPnl)) +
+        k('Win Rate', `${s.winRate}%`, s.winRate >= 50 ? 'up' : s.totalTrades ? 'dn' : '') +
+        k('Profit Factor', s.profitFactor, s.profitFactor >= 1.2 ? 'up' : s.profitFactor > 0 && s.profitFactor < 1 ? 'dn' : '') +
+        k('Max Drawdown', `₹${inr(s.maxDrawdown, 2)}`, s.maxDrawdown > 0 ? 'dn' : '') +
+        k('Trades', `${s.totalTrades} (${s.wins}W/${s.losses}L)`) +
+        k('Avg R', `${s.avgR > 0 ? '+' : ''}${s.avgR}R`, cls(s.avgR)) +
+        k('Charges & Slip', `₹${inr(s.totalCharges, 2)}`, 'mut');
+      $('eqMeta').textContent = `${dm.from || ''} → ${dm.to || ''} (${dm.bars || 0} bars)`;
+      $('btTradeCount').textContent = `${bt.trades.length} shown`;
+      if (!bt.trades.length) {
+        $('btTradesBox').innerHTML = '<p class="mut">No trades matched your entry rules during this period. Try loosening a rule or running more sessions.</p>';
+      } else {
+        $('btTradesBox').innerHTML = '<table><thead><tr><th>#</th><th>Side</th><th>Entry</th><th>Exit</th><th class="r">Entry Px</th><th class="r">Exit Px</th><th>Reason</th><th class="r">Charges</th><th class="r">Net P&amp;L</th><th class="r">R</th></tr></thead><tbody>' +
+          [...bt.trades].reverse().map(t =>
+            `<tr><td class="num mut">${t.id}</td><td class="${t.side === 'LONG' ? 'up' : 'dn'}"><b>${esc(t.side)}</b></td><td class="num">${esc(t.entryTime)}</td><td class="num">${esc(t.exitTime)}</td><td class="r num">${inr(t.entryPrice, 2)}</td><td class="r num">${inr(t.exitPrice, 2)}</td><td class="mut">${esc(t.reason)}</td><td class="r num mut">₹${inr(t.charges, 2)}</td><td class="r num ${cls(t.netPnl)}">${rs(t.netPnl)}</td><td class="r num ${cls(t.rMult)}">${t.rMult > 0 ? '+' : ''}${t.rMult}R</td></tr>`
+          ).join('') + '</tbody></table>';
+      }
+      $('ovLegend').innerHTML = (bt.preview?.overlays || []).map(o => `<span><i class="legend-dot" style="background:${o.color}"></i>${esc(o.label)}</span>`).join('');
+      if (activeTab === 'backtest') requestAnimationFrame(() => drawBacktestCharts());
+    }
+
+    function drawEquityChart() {
+      const el = $('eqChart');
+      const curve = lastBacktest?.equityCurve || [];
+      if (curve.length < 2) { ctx(el); return; }
+      const [c, w, h] = ctx(el);
+      const col = colors();
+      const padL = 62, padR = 12, padT = 14, padB = 22;
+      const vals = curve.map(p => p.equity);
+      const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
+      const span = hi - lo || 1;
+      const x = i => padL + (i / (curve.length - 1)) * (w - padL - padR);
+      const y = v => h - padB - ((v - lo) / span) * (h - padT - padB);
+
+      // Grid & zero line
+      c.strokeStyle = col.line; c.lineWidth = 1;
+      c.font = '11px JetBrains Mono, monospace'; c.fillStyle = col.mut; c.textAlign = 'right'; c.textBaseline = 'middle';
+      for (const tick of [hi, 0, lo]) {
+        const yy = y(tick);
+        c.setLineDash(tick === 0 ? [4, 4] : []);
+        c.beginPath(); c.moveTo(padL, yy); c.lineTo(w - padR, yy); c.stroke();
+        c.fillText(`₹${Math.round(tick).toLocaleString('en-IN')}`, padL - 6, yy);
+      }
+      c.setLineDash([]);
+
+      const finalPos = vals[vals.length - 1] >= 0;
+      const lineCol = finalPos ? col.up : col.dn;
+      c.beginPath();
+      curve.forEach((p, i) => { i === 0 ? c.moveTo(x(i), y(p.equity)) : c.lineTo(x(i), y(p.equity)); });
+      c.strokeStyle = lineCol; c.lineWidth = 2; c.stroke();
+
+      c.lineTo(x(curve.length - 1), y(0)); c.lineTo(x(0), y(0)); c.closePath();
+      c.fillStyle = finalPos ? 'rgba(25,229,140,0.12)' : 'rgba(255,59,92,0.12)';
+      c.fill();
+
+      c.fillStyle = col.mut; c.textAlign = 'left'; c.textBaseline = 'top';
+      c.fillText(curve[0].label, padL, h - padB + 6);
+      c.textAlign = 'right';
+      c.fillText(curve[curve.length - 1].label, w - padR, h - padB + 6);
+    }
+
+    function drawSignalChart() {
+      const el = $('sigChart');
+      const pv = lastBacktest?.preview;
+      if (!pv || !pv.candles?.length) { ctx(el); return; }
+      const [c, w, h] = ctx(el);
+      const col = colors();
+      const candles = pv.candles;
+      const overlays = pv.overlays || [];
+      const padL = 62, padR = 12, padT = 14, padB = 22;
+
+      let lo = Infinity, hi = -Infinity;
+      for (const bar of candles) { lo = Math.min(lo, bar[3]); hi = Math.max(hi, bar[2]); }
+      for (const ov of overlays) for (const v of ov.values) if (ok(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+      const padY = (hi - lo || 1) * 0.06;
+      lo -= padY; hi += padY;
+      const step = (w - padL - padR) / Math.max(1, candles.length);
+      const x = i => padL + (i + 0.5) * step;
+      const y = v => h - padB - ((v - lo) / (hi - lo || 1)) * (h - padT - padB);
+
+      // Price grid
+      c.strokeStyle = col.line; c.lineWidth = 1; c.font = '11px JetBrains Mono, monospace'; c.fillStyle = col.mut; c.textAlign = 'right'; c.textBaseline = 'middle';
+      for (let g = 0; g <= 4; g++) {
+        const val = lo + ((hi - lo) * g) / 4;
+        const yy = y(val);
+        c.beginPath(); c.moveTo(padL, yy); c.lineTo(w - padR, yy); c.stroke();
+        c.fillText(val.toFixed(0), padL - 6, yy);
+      }
+
+      // Candles
+      const bw = Math.max(2, Math.min(9, step * 0.65));
+      for (let i = 0; i < candles.length; i++) {
+        const [, o, hiP, loP, cl] = candles[i];
+        const up = cl >= o;
+        c.strokeStyle = up ? col.up : col.dn;
+        c.fillStyle = up ? col.up : col.dn;
+        c.beginPath(); c.moveTo(x(i), y(hiP)); c.lineTo(x(i), y(loP)); c.stroke();
+        const top = y(Math.max(o, cl)), bot = y(Math.min(o, cl));
+        c.fillRect(x(i) - bw / 2, top, bw, Math.max(1.5, bot - top));
+      }
+
+      // Indicator overlays
+      for (const ov of overlays) {
+        c.strokeStyle = ov.color; c.lineWidth = 1.6; c.beginPath();
+        let pen = false;
+        ov.values.forEach((v, i) => {
+          if (!ok(v)) { pen = false; return; }
+          pen ? c.lineTo(x(i), y(v)) : c.moveTo(x(i), y(v));
+          pen = true;
+        });
+        c.stroke();
+      }
+
+      // Entry / exit markers
+      const idxByTs = new Map(candles.map((b, i) => [b[0], i]));
+      for (const mk of (pv.markers || [])) {
+        const idx = idxByTs.get(mk.ts);
+        if (idx === undefined) continue;
+        const cx = x(idx), cy = y(mk.price);
+        const buy = mk.side === 'BUY';
+        c.fillStyle = buy ? col.up : col.dn;
+        c.beginPath();
+        if (buy) {
+          c.moveTo(cx, cy + 4); c.lineTo(cx - 5, cy + 13); c.lineTo(cx + 5, cy + 13);
+        } else {
+          c.moveTo(cx, cy - 4); c.lineTo(cx - 5, cy - 13); c.lineTo(cx + 5, cy - 13);
+        }
+        c.closePath(); c.fill();
+      }
+
+      // Time labels
+      const times = pv.times || [];
+      c.fillStyle = col.mut; c.textBaseline = 'top';
+      if (times.length) {
+        c.textAlign = 'left'; c.fillText(times[0], padL, h - padB + 6);
+        c.textAlign = 'center'; c.fillText(times[Math.floor(times.length / 2)], (padL + w - padR) / 2, h - padB + 6);
+        c.textAlign = 'right'; c.fillText(times[times.length - 1], w - padR, h - padB + 6);
+      }
+    }
+
+    function drawBacktestCharts() {
+      drawEquityChart();
+      drawSignalChart();
+    }
+
+    function renderPaper() {
+      const p = paperData?.state;
+      const trades = paperData?.trades || [];
+      if (!p) {
+        $('ptBadge').textContent = 'Stopped';
+        $('ptBadge').className = 'mut';
+        $('ptSourceLabel').textContent = '';
+        $('ptKpis').innerHTML = '';
+        $('ptIndGrid').innerHTML = '<p class="mut">Start paper trading to see live indicator values (VWAP, EMA, RSI, etc.).</p>';
+        $('ptRuleChecks').innerHTML = '<p class="mut">Start paper trading to monitor each rule condition in real time.</p>';
+        $('ptTradesBox').innerHTML = '<p class="mut">No virtual paper trades recorded yet.</p>';
+        $('ptTradeCount').textContent = '';
+        $('ptLog').innerHTML = '<p class="mut">Runner activity appears here.</p>';
+        return;
+      }
+      const running = p.status === 'RUNNING';
+      $('ptBadge').textContent = running ? (p.source === 'UPSTOX' ? 'Running · Live Upstox' : 'Running · Simulated') : 'Paused';
+      $('ptBadge').className = running ? (p.source === 'UPSTOX' ? 'up' : 'warn') : 'mut';
+      $('ptSourceLabel').textContent = p.source === 'UPSTOX' ? 'Real Upstox candles' : 'Simulated candle feed';
+      const op = p.openPosition;
+      const k = (n, v, c = '') => `<div><dt>${n}</dt><dd class="num ${c}">${v}</dd></div>`;
+      $('ptKpis').innerHTML =
+        k('Last Price', ok(p.lastPrice) ? inr(p.lastPrice, 2) : '–') +
+        k('Open Position', op ? `${op.side} ${op.qty} @ ${inr(op.entryPrice, 2)}` : 'Flat', op ? (op.side === 'LONG' ? 'up' : 'dn') : 'mut') +
+        k('SL / Target', op ? `${inr(op.stopLoss, 2)} / ${inr(op.target, 2)}` : '–', 'mut') +
+        k('Unrealised MTM', rs(p.unrealisedPnl), cls(p.unrealisedPnl)) +
+        k('Realised P&L', rs(p.realisedPnl), cls(p.realisedPnl)) +
+        k('Paper Trades', p.tradesCount ?? 0);
+
+      $('ptIndGrid').innerHTML = (p.indicatorReadout || []).length
+        ? p.indicatorReadout.map(x => `<div class="ind-tile"><small>${esc(x.label)}</small><b class="num">${ok(x.value) ? inr(x.value, 2) : '–'}</b></div>`).join('')
+        : '<p class="mut">Waiting for enough bars to compute indicators.</p>';
+
+      $('ptRuleChecks').innerHTML = (p.ruleChecks || []).length
+        ? p.ruleChecks.map(rc => `<div class="check-row"><span>${esc(rc.label)}</span><span class="num ${rc.met ? 'up' : 'mut'}">${ok(rc.leftVal) && ok(rc.rightVal) ? `${rc.leftVal} / ${rc.rightVal} · ` : ''}${rc.met ? '✓ MET' : 'waiting'}</span></div>`).join('')
+        : '<p class="mut">No active rules.</p>';
+
+      $('ptTradeCount').textContent = `${trades.length} closed`;
+      $('ptTradesBox').innerHTML = trades.length
+        ? '<table><thead><tr><th>Side</th><th>Entry</th><th>Exit</th><th class="r">Entry Px</th><th class="r">Exit Px</th><th>Reason</th><th class="r">Net P&amp;L</th></tr></thead><tbody>' +
+          trades.map(t => `<tr><td class="${t.side === 'LONG' ? 'up' : 'dn'}"><b>${esc(t.side)}</b></td><td class="num">${esc(t.entryTime)}</td><td class="num">${esc(t.exitTime)}</td><td class="r num">${inr(t.entryPrice, 2)}</td><td class="r num">${inr(t.exitPrice, 2)}</td><td class="mut">${esc(t.reason)}</td><td class="r num ${cls(t.netPnl)}">${rs(t.netPnl)}</td></tr>`).join('') +
+          '</tbody></table>'
+        : '<p class="mut">No virtual paper trades closed yet. Click "Step Next Bar" (or enable Auto-step) to evaluate new candles.</p>';
+
+      $('ptLog').innerHTML = (p.events || []).length
+        ? p.events.map(ev => `<div class="event-item"><span class="num mut">${esc(ev.time)}</span><span>${esc(ev.message)}</span></div>`).join('')
+        : '<p class="mut">No events yet.</p>';
+    }
+
+    function stopAutoTimer() {
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+      $('ptAuto').checked = false;
+    }
+
+    async function openStrategy(id) {
+      stopAutoTimer();
+      try {
+        const res = await api(`/api/algos/strategies/${id}`);
+        activeId = res.strategy.id;
+        draft = cloneStrategy(res.strategy);
+        lastBacktest = res.lastRun || null;
+        paperData = res.paper || null;
+        $('editorStatus').textContent = '';
+        populateForm();
+        renderStrategyList();
+        renderBacktest();
+        renderPaper();
+      } catch (err) {
+        $('editorStatus').innerHTML = `<span class="dn">${esc(err.message)}</span>`;
+      }
+    }
+
+    async function refreshStrategies(selectId = null) {
+      const res = await api('/api/algos/strategies');
+      strategies = res.strategies || [];
+      renderStrategyList();
+      if (selectId) await openStrategy(selectId);
+      else if (activeId && strategies.some(s => s.id === activeId)) renderStrategyList();
+      else if (!draft && strategies.length) await openStrategy(strategies[0].id);
+    }
+
+    async function saveStrategy(runAfter = false) {
+      syncScalarsToDraft();
+      $('editorStatus').textContent = 'Saving…';
+      try {
+        const res = activeId
+          ? await api(`/api/algos/strategies/${activeId}`, { method: 'PUT', body: draft })
+          : await api('/api/algos/strategies', { method: 'POST', body: draft });
+        activeId = res.strategy.id;
+        draft = cloneStrategy(res.strategy);
+        populateForm();
+        await refreshStrategies();
+        $('editorStatus').innerHTML = '<span class="up">Strategy saved.</span>';
+        if (runAfter) {
+          setTab('backtest');
+          await runBacktest();
+        }
+      } catch (err) {
+        $('editorStatus').innerHTML = `<span class="dn">${esc(err.message)}</span>`;
+      }
+    }
+
+    async function runBacktest() {
+      syncScalarsToDraft();
+      $('btBadge').textContent = 'Running…';
+      $('btBadge').className = 'mut';
+      try {
+        const sessions = Number($('btSessions').value) || 10;
+        const res = await api('/api/algos/backtest', {
+          method: 'POST',
+          body: { strategyId: activeId || undefined, strategy: draft, sessions, mode: 'auto' },
+        });
+        lastBacktest = res.result;
+        renderBacktest();
+        if (activeId) await refreshStrategies();
+      } catch (err) {
+        $('btBadge').textContent = 'Failed';
+        $('btBadge').className = 'dn';
+        $('btNote').textContent = err.message;
+      }
+    }
+
+    async function ensureSavedForPaper() {
+      if (activeId) return activeId;
+      await saveStrategy(false);
+      return activeId;
+    }
+
+    async function paperAction(action) {
+      try {
+        const id = await ensureSavedForPaper();
+        if (!id) return;
+        $('ptStatus').textContent = 'Working…';
+        const res = await api(`/api/algos/paper/${id}/${action}`, { method: 'POST', body: {} });
+        paperData = res.paper;
+        $('ptStatus').innerHTML = action === 'reset'
+          ? '<span class="mut">Paper session reset.</span>'
+          : action === 'stop'
+            ? '<span class="mut">Paper runner paused.</span>'
+            : `<span class="up">Evaluated bar · ${paperData?.state?.source === 'UPSTOX' ? 'Upstox live' : 'Simulated'}.</span>`;
+        if (action === 'stop' || action === 'reset') stopAutoTimer();
+        renderPaper();
+        await refreshStrategies();
+      } catch (err) {
+        $('ptStatus').innerHTML = `<span class="dn">${esc(err.message)}</span>`;
+        stopAutoTimer();
+      }
+    }
+
+    // Event bindings
+    $('algoTabs').onclick = e => {
+      const btn = e.target.closest('[data-tab]');
+      if (btn) setTab(btn.dataset.tab);
+    };
+
+    $('newBtn').onclick = () => {
+      stopAutoTimer();
+      activeId = null;
+      draft = makeEmptyStrategy();
+      lastBacktest = null;
+      paperData = null;
+      populateForm();
+      renderStrategyList();
+      renderBacktest();
+      renderPaper();
+      setTab('builder');
+      $('editorStatus').innerHTML = '<span class="mut">Customize the rules below and click Save Strategy.</span>';
+    };
+
+    $('stratList').onclick = e => {
+      const btn = e.target.closest('[data-open]');
+      if (btn) openStrategy(Number(btn.dataset.open));
+    };
+
+    $('tplList').onclick = e => {
+      const btn = e.target.closest('[data-tpl]');
+      if (!btn) return;
+      stopAutoTimer();
+      const tpl = meta.templates[Number(btn.dataset.tpl)];
+      if (!tpl) return;
+      activeId = null;
+      draft = cloneStrategy(tpl);
+      lastBacktest = null;
+      paperData = null;
+      populateForm();
+      renderStrategyList();
+      renderBacktest();
+      renderPaper();
+      setTab('builder');
+      $('editorStatus').innerHTML = '<span class="up">Template loaded — tweak any indicator or click Save &amp; Backtest.</span>';
+    };
+
+    const bindRuleEvents = (boxId, listKey) => {
+      const box = $(boxId);
+      box.onchange = e => {
+        const el = e.target;
+        const i = Number(el.dataset.i);
+        const rule = draft?.[listKey]?.[i];
+        if (!rule) return;
+        if (el.dataset.role === 'op') {
+          rule.op = el.value;
+        } else if (el.dataset.role === 'type') {
+          rule[el.dataset.s] = defaultOperand(el.value);
+          renderRuleList(listKey === 'entryRules' ? 'entry' : 'exit', boxId, draft[listKey]);
+        } else if (el.dataset.p) {
+          rule[el.dataset.s][el.dataset.p] = Number(el.value);
+        }
+        updateSummary();
+      };
+      box.onclick = e => {
+        const del = e.target.closest('[data-del]');
+        if (!del) return;
+        const [, idxStr] = del.dataset.del.split(':');
+        draft[listKey].splice(Number(idxStr), 1);
+        renderRuleList(listKey === 'entryRules' ? 'entry' : 'exit', boxId, draft[listKey]);
+        updateSummary();
+      };
+    };
+    bindRuleEvents('entryRulesBox', 'entryRules');
+    bindRuleEvents('exitRulesBox', 'exitRules');
+
+    $('addEntryBtn').onclick = () => {
+      if (!draft || draft.entryRules.length >= 8) return;
+      draft.entryRules.push({ left: defaultOperand('CLOSE'), op: 'gt', right: defaultOperand('VWAP') });
+      renderRuleList('entry', 'entryRulesBox', draft.entryRules);
+      updateSummary();
+    };
+    $('addExitBtn').onclick = () => {
+      if (!draft) return;
+      if (!draft.exitRules) draft.exitRules = [];
+      if (draft.exitRules.length >= 6) return;
+      draft.exitRules.push({ left: defaultOperand('CLOSE'), op: 'cross_below', right: defaultOperand('VWAP') });
+      renderRuleList('exit', 'exitRulesBox', draft.exitRules);
+      updateSummary();
+    };
+
+    for (const id of ['fName', 'fSymbol', 'fTimeframe', 'fDirection', 'fStart', 'fEnd', 'fSquareOff', 'fDesc', 'fMirror', 'fSlType', 'fSlVal', 'fTgtType', 'fTgtVal', 'fQty', 'fMaxTrades', 'fTrail', 'fSlip', 'fBrok', 'fTax']) {
+      $(id).addEventListener('input', syncScalarsToDraft);
+      $(id).addEventListener('change', syncScalarsToDraft);
+    }
+
+    $('applyJsonBtn').onclick = () => {
+      try {
+        const parsed = JSON.parse($('jsonBox').value);
+        draft = { ...makeEmptyStrategy(), ...parsed };
+        populateForm();
+        $('jsonStatus').innerHTML = '<span class="up">Loaded into form.</span>';
+      } catch (err) {
+        $('jsonStatus').innerHTML = `<span class="dn">${esc(err.message)}</span>`;
+      }
+    };
+
+    $('saveBtn').onclick = () => saveStrategy(false);
+    $('saveRunBtn').onclick = () => saveStrategy(true);
+    $('delBtn').onclick = async () => {
+      if (!activeId) return;
+      stopAutoTimer();
+      try {
+        await api(`/api/algos/strategies/${activeId}`, { method: 'DELETE' });
+        activeId = null;
+        draft = null;
+        lastBacktest = null;
+        paperData = null;
+        await refreshStrategies();
+        if (!draft) { draft = makeEmptyStrategy(); populateForm(); }
+        $('editorStatus').innerHTML = '<span class="mut">Strategy deleted.</span>';
+      } catch (err) {
+        $('editorStatus').innerHTML = `<span class="dn">${esc(err.message)}</span>`;
+      }
+    };
+
+    $('runBtBtn').onclick = runBacktest;
+    $('ptStartBtn').onclick = () => paperAction('start');
+    $('ptStepBtn').onclick = () => paperAction('step');
+    $('ptStopBtn').onclick = () => paperAction('stop');
+    $('ptResetBtn').onclick = () => paperAction('reset');
+    $('ptAuto').onchange = () => {
+      if ($('ptAuto').checked) {
+        if (!paperData || paperData.state?.status !== 'RUNNING') paperAction('start');
+        autoTimer = setInterval(() => { if (!document.hidden) paperAction('step'); }, 4000);
+      } else {
+        stopAutoTimer();
+      }
+    };
+
+    $('briefBtn').onclick = async () => {
+      syncScalarsToDraft();
+      $('briefCopied').textContent = '';
+      try {
+        const res = await api('/api/algos/brief', {
+          method: 'POST',
+          body: { strategyId: activeId || undefined, strategy: draft, backtest: lastBacktest },
+        });
+        $('briefText').value = res.brief;
+        $('briefDlg').showModal();
+      } catch (err) {
+        $('editorStatus').innerHTML = `<span class="dn">${esc(err.message)}</span>`;
+      }
+    };
+    $('briefClose').onclick = () => $('briefDlg').close();
+    $('briefCopyBtn').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText($('briefText').value);
+        $('briefCopied').innerHTML = '<span class="up">Copied!</span>';
+      } catch {
+        $('briefText').select();
+        $('briefCopied').textContent = 'Press Ctrl+C to copy.';
+      }
+    };
+
+    addEventListener('resize', () => { if (activeTab === 'backtest') drawBacktestCharts(); });
+    new MutationObserver(() => { if (activeTab === 'backtest') drawBacktestCharts(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    // Boot
+    (async function boot() {
+      try {
+        meta = await api('/api/algos/meta');
+        $('symbolList').innerHTML = [...meta.indices.map(x => x.id), ...meta.popularStocks]
+          .map(s => `<option value="${esc(s)}"></option>`).join('');
+        $('feedBadge').textContent = meta.upstoxConnected ? 'Upstox Live Ready' : 'Simulated (DEMO)';
+        $('feedBadge').className = meta.upstoxConnected ? 'up' : 'warn';
+        $('dataNote').textContent = meta.upstoxConnected
+          ? 'Upstox is connected: backtests and paper trading use real Upstox historical and intraday candles (read-only — no real orders are ever placed).'
+          : meta.preview
+            ? 'Preview mode uses simulated candles. All indicators (VWAP, EMA, SMA, RSI, Supertrend, Bollinger Bands, MACD, ORB, PDH/PDL) run identically on real Upstox candles once you run locally and connect Upstox in Settings.'
+            : 'Upstox is not connected yet — running on simulated candles. Connect Upstox in Settings to backtest and paper-trade on real market data.';
+        renderTemplates();
+        await refreshStrategies();
+        if (!draft) { draft = makeEmptyStrategy(); populateForm(); }
+      } catch (err) {
+        $('dataNote').textContent = `Could not load Algo Lab: ${err.message}`;
+      }
+    })();
+  });
+  </script>
+</body>
+</html>

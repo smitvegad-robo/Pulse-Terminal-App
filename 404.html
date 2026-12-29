@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <title>Pulse Terminal</title>
+  <meta name="description" content="Indian market order-block scanner, index pulse, sectors, options, algo lab, trading journal, and calculators.">
+  <meta name="theme-color" content="#0b0f19">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pulse Terminal">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100vh; min-height: 100dvh; background: #0b0f19; color: #eef3fa; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .pt-shell { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding-top: env(safe-area-inset-top, 0px); padding-right: env(safe-area-inset-right, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); }
+    .pt-top { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #0a0f17; border-bottom: 1px solid #1a2433; overflow-x: auto; flex-shrink: 0; }
+    .pt-brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: #eef3fa; margin-right: 4px; white-space: nowrap; }
+    .pt-brand img { width: 22px; height: 22px; border-radius: 5px; }
+    .pt-nav { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; }
+    .pt-nav a { text-decoration: none; color: #9aa8bd; font-size: 12.5px; padding: 5px 9px; border-radius: 5px; white-space: nowrap; border: 1px solid transparent; }
+    .pt-nav a:hover { color: #eef3fa; background: #121a26; }
+    .pt-nav a.on { color: #19e58c; background: rgba(25,229,140,.12); border-color: rgba(25,229,140,.35); font-weight: 600; }
+    .pt-badge { font-size: 11px; color: #ffb020; border: 1px solid rgba(255,176,32,.4); background: rgba(255,176,32,.1); border-radius: 4px; padding: 3px 7px; white-space: nowrap; }
+    .pt-install { cursor: pointer; font-size: 12px; font-weight: 600; color: #0b0f19; background: #19e58c; border: 0; border-radius: 5px; padding: 5px 10px; white-space: nowrap; }
+    .pt-install[hidden] { display: none; }
+    .pt-frame { flex: 1; width: 100%; border: 0; background: #0b0f19; min-height: 0; }
+    .pt-toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: #0f1622; color: #eef3fa; border: 1px solid #19e58c; border-radius: 8px; padding: 9px 14px; font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.45); z-index: 99; }
+    .pt-offline { position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); background: #b45309; color: #fff; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 6px; z-index: 98; }
+    @media (max-width: 640px) { .pt-brand span { display: none; } .pt-top { padding: 7px 8px; gap: 6px; } }
+  </style>
+</head>
+<body>
+  <div class="pt-shell">
+    <header class="pt-top">
+      <div class="pt-brand"><img src="./pwa-192x192.png" alt="Pulse Terminal"><span>Pulse Terminal</span></div>
+      <nav class="pt-nav" id="ptNav" aria-label="Pulse Terminal sections">
+        <a href="#/home" data-r="home">Home</a>
+        <a href="#/orderblock" data-r="orderblock">Order Block</a>
+        <a href="#/pulse" data-r="pulse">Index Pulse</a>
+        <a href="#/sectors" data-r="sectors">Sectors</a>
+        <a href="#/options" data-r="options">Options</a>
+        <a href="#/algos" data-r="algos">Algo Lab</a>
+        <a href="#/journal" data-r="journal">Journal</a>
+        <a href="#/calculators" data-r="calculators">Calculators</a>
+        <a href="#/settings" data-r="settings">Settings</a>
+      </nav>
+      <span class="pt-badge">Simulated</span>
+      <button type="button" class="pt-install" id="ptInstall" hidden>↓ Install App</button>
+    </header>
+    <iframe class="pt-frame" id="ptFrame" title="Pulse Terminal View" src="./orderblock.html"></iframe>
+  </div>
+  <script>
+  (function(){
+    var routes = ['home','orderblock','pulse','sectors','options','algos','journal','calculators','settings','edge'];
+    var frame = document.getElementById('ptFrame');
+    function syncRoute(){
+      var raw = (location.hash || '#/orderblock').replace(/^#/?/, '').split('?')[0].toLowerCase();
+      var r = routes.indexOf(raw) >= 0 ? raw : 'orderblock';
+      var nextSrc = './' + r + '.html';
+      if (frame.getAttribute('src') !== nextSrc) frame.setAttribute('src', nextSrc);
+      document.querySelectorAll('#ptNav a').forEach(function(a){ a.classList.toggle('on', a.dataset.r === r); });
+    }
+    addEventListener('hashchange', syncRoute);
+    syncRoute();
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js').catch(function(){}); });
+    }
+
+    var btn = document.getElementById('ptInstall'), dp = null;
+    var sa = (matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    var ios = /iphone|ipad|ipod/.test((navigator.userAgent || '').toLowerCase()) && !window.MSStream;
+    function syncBtn(){ btn.hidden = sa || (!dp && !ios); }
+    function tip(msg){
+      var old = document.getElementById('ptToast'); if (old) old.remove();
+      var el = document.createElement('div'); el.id = 'ptToast'; el.className = 'pt-toast'; el.setAttribute('role', 'status'); el.textContent = msg;
+      document.body.appendChild(el); setTimeout(function(){ if (el.parentNode) el.remove(); }, 5500);
+    }
+    addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); dp = e; syncBtn(); });
+    addEventListener('appinstalled', function(){ sa = true; dp = null; syncBtn(); });
+    btn.addEventListener('click', async function(){
+      if (dp) { try { dp.prompt(); var ch = await dp.userChoice; dp = null; if (ch && ch.outcome === 'accepted') sa = true; syncBtn(); return; } catch(_){} }
+      if (ios) tip('Tap Share → Add to Home Screen');
+    });
+    syncBtn();
+
+    function syncNet(){
+      var b = document.getElementById('ptOffline');
+      if (navigator.onLine) { if (b) b.remove(); }
+      else if (!b) { b = document.createElement('div'); b.id = 'ptOffline'; b.className = 'pt-offline'; b.textContent = 'Offline — cached UI active'; document.body.appendChild(b); }
+    }
+    addEventListener('online', syncNet); addEventListener('offline', syncNet); syncNet();
+  })();
+  </script>
+</body>
+</html>

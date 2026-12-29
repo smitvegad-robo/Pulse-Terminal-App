@@ -1,0 +1,32 @@
+{
+  "id": "/pulse-terminal/",
+  "name": "Pulse Terminal",
+  "short_name": "Pulse",
+  "description": "Indian market order-block scanner, index pulse, sectors, options, algo lab, trading journal, and calculators.",
+  "start_url": "/pulse-terminal/",
+  "scope": "/pulse-terminal/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19",
+  "icons": [
+    {
+      "src": "./pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

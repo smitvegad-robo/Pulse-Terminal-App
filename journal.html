@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>(function(){var m=/(?:^|;\s*)ob_theme=(light|dark)(?:;|$)/.exec(document.cookie);var l=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches;document.documentElement.setAttribute('data-theme',m?m[1]:l?'light':'dark')})()</script>
+  <title>Trading Journal</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/pulse-terminal/vendor/fonts.css">
+  <link rel="stylesheet" href="/pulse-terminal/theme-ob.css">
+  <link rel="stylesheet" href="/pulse-terminal/desk.css">
+  <script defer src="/pulse-terminal/nav-rail.js"></script>
+  <script defer src="/pulse-terminal/trade-math.js"></script>
+  <script defer src="/pulse-terminal/desk.js"></script>
+  <script defer src="/pulse-terminal/journal.js"></script>
+<script src="/pulse-terminal/demo-api.js"></script>
+</head>
+<body class="has-ob-rail desk">
+  <main>
+    <header class="bar"><h1>Trading Journal</h1><label class="mut" style="display:flex;align-items:center;gap:8px">Month <input type="month" id="month" style="width:auto"></label><button type="button" class="btn" id="allTime" aria-pressed="false">All time</button><span class="end bar"><button type="button" class="btn" id="csv">Download CSV</button><button type="button" class="btn go" id="add">Log a trade</button></span></header>
+    <div class="panel note" id="note" hidden></div>
+    <section class="panel"><dl class="kpis" id="kpis" style="margin:0"></dl></section>
+    <div class="cols">
+      <section class="panel c7"><div class="head"><h2>Running total after charges</h2><span class="mut" id="eqNote"></span></div><canvas id="eq" style="height:220px" role="img" aria-label="Running profit and loss"></canvas></section>
+      <section class="panel c5" id="calBox"><div class="head"><h2>Day by day</h2></div><div class="cal" id="cal"></div></section>
+      <section class="panel c12"><div class="head"><h2>Trades</h2></div><div class="wrap"><table id="rows"></table></div></section>
+      <section class="panel c12" id="setBox"><div class="head"><h2>By setup</h2></div><div class="wrap"><table id="sets"></table></div></section>
+    </div>
+    <footer class="mut">Saved in this app's own database. Charges are estimated from Upstox's rates unless you type the figure from your contract note.</footer>
+  </main>
+  <dialog id="dlg">
+    <form id="f" class="form" novalidate>
+      <h2 class="wide" id="dlgT">Log a trade</h2>
+      <label>Stock or index<input name="symbol" required autocomplete="off" placeholder="HDFCBANK"></label>
+      <label>What you traded<select name="segment"><option value="OPT">Options</option><option value="FUT">Futures</option><option value="EQ_INTRADAY">Equity intraday</option><option value="EQ_DELIVERY">Equity delivery</option></select></label>
+      <label data-opt>Call or put<select name="optType"><option value="CE">Call (CE)</option><option value="PE">Put (PE)</option></select></label>
+      <label data-opt>Strike price<input name="strike" inputmode="decimal"></label>
+      <label>First action<select name="side"><option value="LONG">Bought first</option><option value="SHORT">Sold first</option></select></label>
+      <label>Quantity (units, not lots)<input name="qty" inputmode="decimal" required></label>
+      <label>Entry date<input name="date" type="date" required></label>
+      <label>Entry price<input name="entry" inputmode="decimal" required></label>
+      <label>Stop price, if any<input name="stop" inputmode="decimal"></label>
+      <label>Exit date<input name="exitDate" type="date"></label>
+      <label>Exit price, blank if open<input name="exit" inputmode="decimal"></label>
+      <label>Charges, blank to estimate<input name="charges" inputmode="decimal"></label>
+      <label>Setup<input name="setup" list="setups" autocomplete="off" placeholder="Order block retest"><datalist id="setups"></datalist></label>
+      <label class="wide">Notes<textarea name="notes" rows="3" placeholder="Why you took it, and what you learned"></textarea></label>
+      <p class="wide num" id="prev"></p>
+      <p class="wide dn" id="err" role="alert"></p>
+      <div class="wide bar"><button type="submit" class="btn go">Save trade</button><button type="button" class="btn" id="cancel">Cancel</button><button type="button" class="btn bad end" id="del">Delete</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
