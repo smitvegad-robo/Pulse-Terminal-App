@@ -4,13 +4,22 @@
  * - Never caches live market, broker, or /api/* responses.
  */
 
-const CACHE_NAME = 'pulse-terminal-static-v2';
+const CACHE_NAME = 'pulse-terminal-static-v3';
 
 const isStaticAsset = (url) => {
   if (url.origin !== self.location.origin) return false;
   if (url.pathname.includes('/api/')) return false;
   if (url.pathname.includes('/demo-data/')) return false;
   return /\.(?:js|css|html|svg|png|woff2?|webmanifest|ico)$/i.test(url.pathname) || url.pathname.endsWith('/');
+};
+
+const shouldCache = (res, req, url) => {
+  if (!res || !res.ok || res.status !== 200 || res.type !== 'basic') return false;
+  const ct = (res.headers.get('content-type') || '').toLowerCase();
+  const isDoc = req.mode === 'navigate' || /\.html?$/i.test(url.pathname) || url.pathname.endsWith('/');
+  // Never cache 404/fallback HTML pages under CSS/JS/font/image/manifest cache keys
+  if (!isDoc && ct.includes('text/html')) return false;
+  return true;
 };
 
 self.addEventListener('install', (event) => {
@@ -57,7 +66,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res.ok) {
+          if (shouldCache(res, req, url)) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           }
@@ -68,14 +77,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static UI assets: stale-while-revalidate
+  // Static UI assets: stale-while-revalidate (never cache 404 or HTML fallback responses)
   if (isStaticAsset(url)) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
         cache.match(req).then((cached) => {
           const network = fetch(req)
             .then((res) => {
-              if (res.ok) cache.put(req, res.clone());
+              if (shouldCache(res, req, url)) cache.put(req, res.clone());
               return res;
             })
             .catch(() => cached);

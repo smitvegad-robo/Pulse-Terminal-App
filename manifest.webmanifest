@@ -1,10 +1,10 @@
 {
-  "id": "/Pulse-Terminal-App/",
+  "id": "./",
   "name": "Pulse Terminal",
   "short_name": "Pulse",
   "description": "Indian market order-block scanner, index pulse, sectors, options, algo lab, trading journal, and calculators.",
-  "start_url": "/Pulse-Terminal-App/",
-  "scope": "/Pulse-Terminal-App/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0b0f19",

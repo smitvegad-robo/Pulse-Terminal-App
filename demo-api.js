@@ -23,7 +23,7 @@
     window.EventSource = function(url, init){
       try {
         var esPath = new URL(String(url), location.href).pathname;
-        if (esPath.indexOf(BASE) === 0) esPath = '/' + esPath.slice(BASE.length);
+        if (esPath.toLowerCase().indexOf(BASE.toLowerCase()) === 0) esPath = '/' + esPath.slice(BASE.length);
         if (esPath === '/api/events') {
           return {
             url: String(url), readyState: 2, withCredentials: false,
@@ -43,7 +43,7 @@
     var u;
     try { u = new URL(rawUrl, location.href); } catch { return origFetch(input, init); }
     var p = u.pathname;
-    if (p.indexOf(BASE) === 0) p = '/' + p.slice(BASE.length);
+    if (p.toLowerCase().indexOf(BASE.toLowerCase()) === 0) p = '/' + p.slice(BASE.length);
     if (p.indexOf('/api/') !== 0) return origFetch(input, init);
     var method = String((init && init.method) || 'GET').toUpperCase();
     var body = null;
