@@ -390,6 +390,12 @@ fieldset.rule-group {
   border-color: var(--s-accent);
 }
 
+.control:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: var(--s-bg);
+}
+
 .control:is(:user-invalid, .user-invalid-fallback, [aria-invalid="true"]) {
   border-color: var(--s-err);
   background: var(--s-err-bg);
@@ -441,6 +447,9 @@ fieldset.rule-group {
   white-space: nowrap;
   cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.btn-ui[hidden] {
+  display: none;
 }
 .redirect-row .btn-ui,
 .input-wrap .btn-ui {
@@ -524,6 +533,26 @@ fieldset.rule-group {
 }
 .form-status.ok { color: var(--s-accent); }
 .form-status.err { color: var(--s-err); }
+
+.demo-readonly-note {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--s-warn) 55%, var(--s-border));
+  background: color-mix(in srgb, var(--s-warn) 12%, var(--s-panel));
+  color: var(--s-warn);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  font-weight: 500;
+}
+.demo-readonly-note code {
+  color: var(--s-ink);
+  background: var(--s-raised);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: var(--f-num);
+  font-size: 0.8rem;
+}
 
 .visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute !important;
